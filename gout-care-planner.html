@@ -1104,6 +1104,8 @@ function calc(){
   let cr=num('cr');if(has(cr)&&$('crUnit').value==='umol')cr/=88.4;S.cr=cr;
   S.egfr=has(cr)&&has(S.age)?ckdepi(cr,S.age,S.sex):NaN;
   if(chk('dialysis'))S.egfr=Math.min(has(S.egfr)?S.egfr:10,10);
+  S.crcl=has(cr)&&cr>0&&has(S.age)&&has(S.wt)?(140-S.age)*S.wt/(72*cr)*(S.sex==='F'?0.85:1):NaN;
+  if(chk('dialysis'))S.crcl=Math.min(has(S.crcl)?S.crcl:10,10);
   S.ckd3=has(S.egfr)&&S.egfr<60;
   S.tophi=S.nToph>0;
   S.target=6; // TRA 2026: <6 mg/dL for all (strong)
@@ -1150,9 +1152,12 @@ function hardNoNsaid(S){return (has(S.egfr)&&S.egfr<30)||chk('hf')||chk('pud')||
 
 /* ---------- dose rules ---------- */
 function alloPlan(S){
-  const e=S.egfr;// TRA 2026 Table 4 (Stamp 2012 / 2017)
-  const start=has(e)&&e<30?Math.max(25,Math.round(1.5*e/25)*25):has(e)&&e<60?50:100,step=has(e)&&e<60?50:100;
-  return {start,step,max:'800–900',lowGfr:has(e)&&e<30};
+  // TRA 2026 Table 4 (Stamp 2012 / 2017): rows by CrCl (eGFR until a weight is entered); below 30 the start is 1.5 mg × GFR, which R12 takes as eGFR
+  const e=S.egfr,c=has(S.crcl)?S.crcl:e,low=has(c)&&c<30;
+  // never above the 50 mg of the row for 30–59, as eGFR can be well above CrCl in a small or older patient
+  const start=low?Math.min(50,Math.max(25,Math.round(1.5*e/25)*25)):has(c)&&c<60?50:100,step=has(c)&&c<60?50:100;
+  const by=has(S.crcl)?`CrCl ${fmt(c,0)} mL/min`:has(e)?`eGFR ${fmt(e,0)}, enter weight for CrCl`:'';
+  return {start,step,max:'800–900',calc:low?` (1.5 mg × eGFR ${fmt(e,0)} = ${fmt(1.5*e,0)} mg, ${1.5*e>=62.5?'kept at 50':'rounded to 25 mg steps'})`:'',by};
 }
 function doseRows(S){
   const rows=[];const add=(drug,now,cls,rec,why)=>rows.push({drug,now,cls,rec,why});
@@ -1170,7 +1175,7 @@ function doseRows(S){
     else add('Allopurinol',now,'DO','Continue lifelong at this dose; SU every 6–12 months'+(S.tophi?' (keep <5 until tophi dissolve)':''),`SU ${fmt(S.su)} at target`);
   } else if(needULT&&!S.febx&&!S.benz&&!S.prob&&!noAllo&&!chk('aza')){
     if(hlaRisk&&S.hla==='') add('HLA-B*58:01','not tested','DO','Test before allopurinol (ACR 2020: Southeast Asian, Han Chinese, Korean, African American)','allopurinol hypersensitivity risk ↑ 50–100×');
-    add('Allopurinol','not on',hlaRisk&&S.hla===''?'CONS':'DO',`Start ${ap.start} mg/day${has(S.egfr)&&S.egfr<60?' (CKD)':''}; +${ap.step} mg every 2–5 wk to SU <${S.target} (max ${ap.max}); can start during a flare with anti-inflammatory cover`+(hlaRisk&&S.hla===''?' — after HLA result':''),'first-line ULT');
+    add('Allopurinol','not on',hlaRisk&&S.hla===''?'CONS':'DO',`Start ${ap.start} mg/day${has(S.egfr)&&S.egfr<60?' (CKD)':''}; +${ap.step} mg every 2–5 wk to SU <${S.target} (max ${ap.max}); can start during a flare with anti-inflammatory cover`+(hlaRisk&&S.hla===''?' — after HLA result':''),'first-line ULT'+(ap.by?' · '+ap.by:''));
   }
   if(needULT&&!S.onULT&&chk('aza')) add('Azathioprine','current','DO',`Ask transplant / prescribing team to switch azathioprine → mycophenolate, then start ${noAllo?'febuxostat 20–40 mg':`allopurinol ${ap.start} mg`} and titrate; if AZA must stay: XOI at low dose with AZA cut to 25% and weekly CBC, or a uricosuric (benzbromarone) instead`,'XOI + azathioprine interaction blocks standard ULT');
   /* Febuxostat */
@@ -1325,7 +1330,7 @@ function secDose(S){
   rows.forEach(r=>{b+=`<tr><td><b>${esc(r.drug)}</b></td><td class="d">${esc(r.now)}</td><td><span class="cls ${r.cls}" style="display:inline-block;margin-right:6px">${r.cls}</span>${r.rec}${r.why?`<br><small class="muted">${r.why}</small>`:''}</td></tr>`;});
   const ap=alloPlan(S),c=colch(S);
   b+=`</tbody></table></div><h4>Dose limits for this patient</h4><ul class="it">`;
-  b+=li('',`Allopurinol: start ${ap.start} mg/day${ap.lowGfr?' (1.5 mg × eGFR)':''}, step +${ap.step} mg, max ${ap.max} mg/day`,(has(S.egfr)?`eGFR ${fmt(S.egfr,0)} · `:'enter age + creatinine · ')+'TRA 2026 Table 4');
+  b+=li('',`Allopurinol: start ${ap.start} mg/day${ap.calc}, step +${ap.step} mg, max ${ap.max} mg/day`,(ap.by||'enter age + creatinine + weight')+' · TRA 2026 Table 4, R12');
   b+=li('','Febuxostat 40 → +40 → max 80–120 mg/day · benzbromarone 50 → +50 → max 200 mg/day · dotinurad 0.5 → +0.5 → max 4 mg/day · probenecid 500 → +500 → max 2,000 mg/day (twice daily) · sulfinpyrazone 100 → +100 → max 800 mg/day (twice daily)','TRA 2026 Table 4; febuxostat ≤40 mg in severe renal impairment (Uloric label); probenecid may not work at GFR ≤30 (label)');
   b+=li(c.cls==='AVOID'?'AVOID':'',`Colchicine — flare: ${c.flare}; prophylaxis: ${c.ppx}`,c.why);
   b+=`</ul>`;
@@ -1527,6 +1532,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
+  {version:'v1.3.2',date:'December 25, 2026',features:[],bugs:['Allopurinol start and step now go by CrCl (Cockcroft-Gault), as in Table 4 of the 2026 Thai gout guideline, and match the Kidney Dose Helper. Enter a weight; without one eGFR is used and the plan says so. Below 30 the start is still 1.5 mg × eGFR, now with the sum shown and at most 50 mg.']},
   {version:'v1.3.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.3.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.2.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest).","Main source is now the 2026 Thai Rheumatism Association gout and hyperuricaemia guideline (recommendations 1–21, Tables 3–4). ACR 2020 and EULAR 2016 stay as background.","Flare: ACTH 100 IU IM once when first-line drugs are contraindicated; IM triamcinolone 40 mg or betamethasone 7 mg; cold packs; drug combinations.","Urate-lowering: any xanthine oxidase inhibitor or uricosuric (allopurinol, febuxostat, benzbromarone, probenecid, dotinurad, sulfinpyrazone); two classes together if not at target; HLA-B*58:01 before allopurinol is a consider, with a chart note if not tested.","Asymptomatic hyperuricaemia (SU >6.8 mg/dL, no arthritis or tophi): urate-lowering drugs not recommended."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.","Target SU is <6 mg/dL for everyone (TRA 2026); the <5 target for tophi was removed.","Radiographic joint damage is now a conditional (not strong) reason to start ULT; first flare + SU ≥9 (was >9).","Allopurinol: start 1.5 mg × eGFR at eGFR <30, 50 mg at <60, 100 mg at ≥60; step 50 mg below eGFR 60; max 800–900 mg/day (TRA Table 4).","Doses from TRA Table 4: febuxostat 40 → max 80–120 mg, benzbromarone 50 → max 200 mg, probenecid 500 → max 2,000 mg/day, dotinurad and sulfinpyrazone added.","Colchicine flare dose 1.2 mg then 0.6 mg (TRA Table 3); prednisolone 30–35 mg/day for 4–5 days; IA triamcinolone 20–40 mg by joint size.","Flare prophylaxis now runs until SU is at target AND no flares for at least 6 months (was 3–6 months).","Lifestyle follows TRA: avoid all alcohol; limit red meat, seafood, sugary drinks and fruit juice; avoid thiazides."]},

@@ -925,7 +925,7 @@ button:active:not(:disabled){filter:brightness(.93)}
   </div>
   <div id="plan"></div>
   <div class="foot">Teaching and decision-support aid. Doses are typical adult ranges — check local formulary, labelling, renal/hepatic function and interactions for the individual patient.</div>
-  <details class="srcs"><summary>Sources</summary><div class="foot">Main source: 2026 Thai Rheumatism Association guideline for the treatment of gout and hyperuricaemia (endorsed by the Royal College of Physicians of Thailand, 29 April 2026), recommendations 1–21 and Tables 3–4. Also based on the 2020 ACR guideline for the management of gout (FitzGerald JD et al., <i>Arthritis Care Res</i> 2020;72:744–60), the 2012 ACR guideline part 1 (Khanna D et al., <i>Arthritis Care Res</i> 2012;64:1431–46; allopurinol start of 50 mg/day in CKD stage 4 or worse), 2016 updated EULAR recommendations (Richette P et al., <i>Ann Rheum Dis</i> 2017;76:29–42), 2015 ACR/EULAR gout classification criteria (Neogi T et al.), CARES and FAST febuxostat CV-safety trials, allopurinol dose-escalation data (Stamp; 2020 ACR), HLA-B*58:01 pharmacogenetic guidance (CPIC) and colchicine labelling for renal impairment and CYP3A4/P-gp interactions. eGFR by CKD-EPI 2021.</div></details>
+  <details class="srcs"><summary>Sources</summary><div class="foot">Main source: 2026 Thai Rheumatism Association guideline for the treatment of gout and hyperuricaemia (endorsed by the Royal College of Physicians of Thailand, 29 April 2026), recommendations 1–21 and Tables 3–4. Also based on the 2020 ACR guideline for the management of gout (FitzGerald JD et al., <i>Arthritis Care Res</i> 2020;72:744–60), the 2012 ACR guideline part 1 (Khanna D et al., <i>Arthritis Care Res</i> 2012;64:1431–46; allopurinol start of 50 mg/day in CKD stage 4 or worse), the <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a80fe56f-8d03-423f-8e2a-7ec8c9e5045b" target="_blank" rel="noopener">US allopurinol label</a> (section 2.3, Table 1: starting dose in renal impairment), 2016 updated EULAR recommendations (Richette P et al., <i>Ann Rheum Dis</i> 2017;76:29–42), 2015 ACR/EULAR gout classification criteria (Neogi T et al.), CARES and FAST febuxostat CV-safety trials, allopurinol dose-escalation data (Stamp; 2020 ACR), HLA-B*58:01 pharmacogenetic guidance (CPIC) and colchicine labelling for renal impairment and CYP3A4/P-gp interactions. eGFR by CKD-EPI 2021.</div></details>
 </main>
 </div>
 <nav class="mtabs" aria-label="View">
@@ -1155,9 +1155,12 @@ function alloPlan(S){
   // TRA 2026 Table 4 (Stamp 2012 / 2017): rows by CrCl (eGFR until a weight is entered); below 30 the start is 1.5 mg × GFR, which R12 takes as eGFR
   const e=S.egfr,c=has(S.crcl)?S.crcl:e,low=has(c)&&c<30;
   // at most 50 mg: ACR 2012 starts at 50 mg/day in CKD stage 4 or worse. eGFR can be well above CrCl in a small or older patient
-  const start=low?Math.min(50,Math.max(25,Math.round(1.5*e/25)*25)):has(c)&&c<60?50:100,step=has(c)&&c<60?50:100;
+  const g=has(e)?Math.round(e):0,sum=1.5*g,start=low?Math.min(50,sum):has(c)&&c<60?50:100,step=has(c)&&c<60?50:100;
   const by=has(S.crcl)?`CrCl ${fmt(c,0)} mL/min`:has(e)?`eGFR ${fmt(e,0)}, enter weight for CrCl`:'';
-  return {start,step,max:'800–900',calc:low?` (1.5 mg × eGFR ${fmt(e,0)} = ${fmt(1.5*e,0)} mg, ${1.5*e>=62.5?'kept at 50':'rounded to 25 mg steps'})`:'',by};
+  // US label, Table 1: 50 mg at intervals by eGFR. Neither source gives a starting dose on dialysis (the eGFR of 10 is only assumed there)
+  const label=g>30?'':g>15?'50 mg every other day':g>=5?'50 mg twice a week':'50 mg once a week';
+  const dial=chk('dialysis'),txt=dial?'N/A on dialysis':low?`${start} mg/day (Thai: 1.5 mg × eGFR ${g}${sum>50?', kept at 50':''})${label?` or ${label} (US label)`:''}`:`${start} mg/day`;
+  return {step,max:'800–900',low,dial,label,txt,by};
 }
 function doseRows(S){
   const rows=[];const add=(drug,now,cls,rec,why)=>rows.push({drug,now,cls,rec,why});
@@ -1175,9 +1178,9 @@ function doseRows(S){
     else add('Allopurinol',now,'DO','Continue lifelong at this dose; SU every 6–12 months'+(S.tophi?' (keep <5 until tophi dissolve)':''),`SU ${fmt(S.su)} at target`);
   } else if(needULT&&!S.febx&&!S.benz&&!S.prob&&!noAllo&&!chk('aza')){
     if(hlaRisk&&S.hla==='') add('HLA-B*58:01','not tested','DO','Test before allopurinol (ACR 2020: Southeast Asian, Han Chinese, Korean, African American)','allopurinol hypersensitivity risk ↑ 50–100×');
-    add('Allopurinol','not on',hlaRisk&&S.hla===''?'CONS':'DO',`Start ${ap.start} mg/day${has(S.egfr)&&S.egfr<60?' (CKD)':''}; +${ap.step} mg every 2–5 wk to SU <${S.target} (max ${ap.max}); can start during a flare with anti-inflammatory cover`+(hlaRisk&&S.hla===''?' — after HLA result':''),'first-line ULT'+(ap.by?' · '+ap.by:''));
+    add('Allopurinol','not on',hlaRisk&&S.hla===''?'CONS':'DO',`${ap.dial?'Start dose on dialysis: N/A (none in the Thai guideline or US label)':`Start ${ap.txt}${!ap.low&&has(S.egfr)&&S.egfr<60?' (CKD)':''}`}; +${ap.step} mg/day every 2–5 wk to SU <${S.target} (max ${ap.max}); can start during a flare with anti-inflammatory cover`+(hlaRisk&&S.hla===''?' — after HLA result':''),'first-line ULT'+(ap.by?' · '+ap.by:''));
   }
-  if(needULT&&!S.onULT&&chk('aza')) add('Azathioprine','current','DO',`Ask transplant / prescribing team to switch azathioprine → mycophenolate, then start ${noAllo?'febuxostat 20–40 mg':`allopurinol ${ap.start} mg`} and titrate; if AZA must stay: XOI at low dose with AZA cut to 25% and weekly CBC, or a uricosuric (benzbromarone) instead`,'XOI + azathioprine interaction blocks standard ULT');
+  if(needULT&&!S.onULT&&chk('aza')) add('Azathioprine','current','DO',`Ask transplant / prescribing team to switch azathioprine → mycophenolate, then start ${noAllo?'febuxostat 20–40 mg':ap.dial?'allopurinol (start dose on dialysis: N/A)':`allopurinol ${ap.txt}`} and titrate; if AZA must stay: XOI at low dose with AZA cut to 25% and weekly CBC, or a uricosuric (benzbromarone) instead`,'XOI + azathioprine interaction blocks standard ULT');
   /* Febuxostat */
   if(S.febx>0){
     const now=S.febx+' mg/day';
@@ -1330,7 +1333,7 @@ function secDose(S){
   rows.forEach(r=>{b+=`<tr><td><b>${esc(r.drug)}</b></td><td class="d">${esc(r.now)}</td><td><span class="cls ${r.cls}" style="display:inline-block;margin-right:6px">${r.cls}</span>${r.rec}${r.why?`<br><small class="muted">${r.why}</small>`:''}</td></tr>`;});
   const ap=alloPlan(S),c=colch(S);
   b+=`</tbody></table></div><h4>Dose limits for this patient</h4><ul class="it">`;
-  b+=li('',`Allopurinol: start ${ap.start} mg/day${ap.calc}, step +${ap.step} mg, max ${ap.max} mg/day`,(ap.by||'enter age + creatinine + weight')+' · TRA 2026 Table 4, R12'+(ap.calc?'; at most 50 mg in CKD stage 4 or worse: ACR 2012':''));
+  b+=li('',`Allopurinol: start ${ap.txt}, step +${ap.step} mg, max ${ap.max} mg/day`,(ap.by||'enter age + creatinine + weight')+' · TRA 2026 Table 4, R12'+(ap.low&&!ap.dial?'; at most 50 mg in CKD stage 4 or worse: ACR 2012'+(ap.label?'; interval by eGFR: US allopurinol label, Table 1':''):''));
   b+=li('','Febuxostat 40 → +40 → max 80–120 mg/day · benzbromarone 50 → +50 → max 200 mg/day · dotinurad 0.5 → +0.5 → max 4 mg/day · probenecid 500 → +500 → max 2,000 mg/day (twice daily) · sulfinpyrazone 100 → +100 → max 800 mg/day (twice daily)','TRA 2026 Table 4; febuxostat ≤40 mg in severe renal impairment (Uloric label); probenecid may not work at GFR ≤30 (label)');
   b+=li(c.cls==='AVOID'?'AVOID':'',`Colchicine — flare: ${c.flare}; prophylaxis: ${c.ppx}`,c.why);
   b+=`</ul>`;
@@ -1532,6 +1535,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
+  {version:'v1.3.3',date:'December 26, 2026',features:[],bugs:['Allopurinol start below CrCl 30: the 25 mg minimum and the rounding to 25 mg steps are removed, as no source was found for them. The plan now shows the Thai dose as calculated (1.5 mg × eGFR, at most 50 mg/day) and the US label schedule: 50 mg every other day at eGFR above 15 to 30, twice a week at 5 to 15, once a week below 5. On dialysis the start is N/A, as neither source gives one.']},
   {version:'v1.3.2',date:'December 25, 2026',features:[],bugs:['Allopurinol start and step now go by CrCl (Cockcroft-Gault), as in Table 4 of the 2026 Thai gout guideline, and match the Kidney Dose Helper. Enter a weight; without one eGFR is used and the plan says so. Below 30 the start is still 1.5 mg × eGFR, now with the sum shown and at most 50 mg (ACR 2012, CKD stage 4 or worse).']},
   {version:'v1.3.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.3.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":[]},

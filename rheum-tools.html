@@ -785,6 +785,7 @@ button:active:not(:disabled){filter:brightness(.93)}
     <div class="sub" id="tSub">Surgery drug holds (ACR/AAHKS 2022) · vaccines on immunosuppression (ACR 2022) · ANA HEp-2 pattern interpreter (ICAP 2019)</div>
   </div>
   <div class="sp"></div>
+  <button type="button" class="lng" id="langBtn" aria-label="เปลี่ยนเป็นภาษาไทย">ไทย</button>
   <div class="seg-theme" role="group" aria-label="Theme">
     <button data-theme-set="light">Light</button><button data-theme-set="auto" class="on">Auto</button><button data-theme-set="dark">Dark</button>
   </div>
@@ -1830,6 +1831,7 @@ renderS();renderV();renderA();mSync();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
+  {version:'v1.4.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
   {version:'v1.3.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.3.0","date":"December 18, 2026","features":["Phone: an Inputs / Result bar at the bottom of every tool, with a live summary (drugs to hold and earliest date, patterns and antibodies, criteria verdict, activity score).","ANA & Autoantibodies: the pleomorphic, cytoplasmic and mitotic pattern groups start folded (tap or search to open); the 42 antibodies are grouped by disease as compact chips.","Phone header: only the title, theme button and a menu button; the other header items are in the menu.","Home: a search box over every guide and tool (drug, antibody, pattern, criteria, score or problem) and a Recently used row.","Source lists are folded under Sources; the cautions stay visible.","Criteria: every set now has numbered definitions and an exclusions box, restated from the original papers; tap a number to read the definition under its criterion. Myositis: a muscle biopsy is required when there is no typical skin rash."],"bugs":["Vaccines: the Patient card started folded, so the form looked empty.","Criteria: the score block started folded and hid the result."]},
  {"version":"v1.2.0","date":"December 17, 2026","features":["Surgery Periop: compact drug picker — chips wrap side by side; only the drug groups the guideline gives for the chosen diagnosis are shown (ticked drugs always stay); one chip per drug with a route / interval choice (infliximab, golimumab, certolizumab, belimumab, abatacept, tocilizumab); a Find-a-drug search; the hold / continue rule shown on each ticked chip; and one Last dose list for the dates."],"bugs":[]},
@@ -1874,6 +1876,300 @@ if(mq){if(mq.addEventListener)mq.addEventListener('change',paint);else if(mq.add
 paint();
 })();
 </script>
+<style id="lang-btn">.lng{border:1px solid var(--rule-2);border-radius:7px;background:transparent;color:var(--ink-2);padding:4px 10px;min-height:30px;font:600 13px/1 inherit;cursor:pointer}.top>.lng{order:1}@media (max-width:640px){.top>div:first-child{flex-basis:calc(100% - 156px)!important}.top>.lng{min-height:40px;min-width:44px}}@media print{.lng{display:none!important}}</style>
+<script id="app-thai">
+/* Thai for the app's own screens. Static text is swapped from the list below (and swapped back);
+   results and advice are written in both languages in the app script with Q(english, thai).
+   Screens only: advice, references, drug names and copied or printed plans stay English.
+   A new English sentence needs its Thai here or in Q(), or it simply shows in English. */
+(function(){
+"use strict";
+const KEY="rheum-lang", root=document.documentElement;
+const norm=s=>s.replace(/\s+/g," ").trim();
+const T=[
+["Theme", "ธีม"],
+["Light", "สว่าง"],
+["Auto", "อัตโนมัติ"],
+["Dark", "มืด"],
+["VTE without a high-risk VTE profile", "VTE ไม่มีปัจจัยเสี่ยง VTE สูง"],
+["VTE with a high-risk VTE profile", "VTE มีปัจจัยเสี่ยง VTE สูง"],
+["AT without a high-risk CVD profile", "AT ไม่มีความเสี่ยง CVD สูง"],
+["AT with a high-risk CVD profile", "AT มีความเสี่ยง CVD สูง"],
+["Sources", "แหล่งอ้างอิง"],
+["View", "มุมมอง"],
+["Inputs", "ข้อมูลที่กรอก"],
+["What's new", "มีอะไรใหม่"],
+["Version history", "ประวัติเวอร์ชัน"],
+["Close", "ปิด"],
+["Reference table", "ตารางอ้างอิง"],
+["Mucocutaneous", "ผิวหนังและเยื่อบุ"],
+["Vascular", "หลอดเลือด"],
+["Entry:", "เกณฑ์เข้า:"],
+["Sufficient:", "เกณฑ์เพียงพอ:"],
+["MSU negative", "ไม่พบ MSU"],
+["Age (y)", "อายุ (ปี)"],
+["Raynaud's phenomenon", "ปรากฏการณ์ Raynaud"],
+["Anti-dsDNA or anti-Sm", "Anti-dsDNA หรือ anti-Sm"],
+["Other", "อื่นๆ"],
+["Arthritis", "ข้ออักเสบ"],
+["Patient global (0–10)", "ผู้ป่วยประเมินภาพรวม (0–10)"],
+["tender + swollen", "กดเจ็บ + บวม"],
+["Symptom duration", "ระยะเวลาที่มีอาการ"],
+["Tool", "เครื่องมือ"],
+["Surgery Periop", "ช่วงผ่าตัด"],
+["Vaccines", "วัคซีน"],
+["ANA patterns", "รูปแบบ ANA"],
+["Criteria", "เกณฑ์"],
+["Patient & surgery", "ผู้ป่วยและการผ่าตัด"],
+["Diagnosis", "การวินิจฉัย"],
+["SLE, not severe", "SLE ไม่รุนแรง"],
+["Active disease / flare now", "โรคกำลัง active / กำเริบ"],
+["Frequent flares or hard-to-control disease", "กำเริบบ่อยหรือคุมยาก"],
+["SLE: organ-threatening manifestations currently treated (defines severe SLE)", "SLE: กำลังรักษาอาการที่คุกคามอวัยวะ (นิยาม severe SLE)"],
+["Surgery", "การผ่าตัด"],
+["Surgery type", "ชนิดการผ่าตัด"],
+["Elective hip / knee replacement", "ผ่าตัดเปลี่ยนข้อสะโพก / เข่า แบบนัดหมาย"],
+["Other surgery", "การผ่าตัดอื่น"],
+["Other perioperative checks", "การตรวจอื่นก่อนและหลังผ่าตัด"],
+["Takes a glucocorticoid", "กิน glucocorticoid อยู่"],
+["APS or antiphospholipid antibodies", "APS หรือ antiphospholipid antibodies"],
+["On warfarin / VKA", "ใช้ warfarin / VKA อยู่"],
+["RA: neck pain or neurological symptoms", "RA: ปวดคอหรือมีอาการทางระบบประสาท"],
+["Planned surgery date", "วันที่นัดผ่าตัด"],
+["Current drugs", "ยาปัจจุบัน"],
+["(tick, then enter last dose)", "(ติ๊ก แล้วใส่มื้อสุดท้าย)"],
+["Find a drug", "ค้นหายา"],
+["Last dose", "มื้อสุดท้าย"],
+["Perioperative plan", "แผนช่วงผ่าตัด"],
+["Copy as text", "คัดลอกเป็นข้อความ"],
+["Anaesthesist", "วิสัญญีแพทย์"],
+["Patient", "ผู้ป่วย"],
+["Prednisone-equivalent (mg/day)", "เทียบเท่า Prednisone (mg/วัน)"],
+["Immunosuppressive drugs", "ยากดภูมิคุ้มกัน"],
+["IL-6 or IL-1 inhibitor", "ยายับยั้ง IL-6 หรือ IL-1"],
+["IVIG dose", "ขนาด IVIG"],
+["HPV vaccinated before?", "เคยฉีดวัคซีน HPV ไหม"],
+["Vaccine plan", "แผนวัคซีน"],
+["HEp-2 IFA result", "ผล HEp-2 IFA"],
+["Search patterns", "ค้นหารูปแบบ"],
+["Clinical suspicion", "ความสงสัยทางคลินิก"],
+["Suspicion", "ระดับความสงสัย"],
+["Low (screening)", "ต่ำ (คัดกรอง)"],
+["High (strong suspicion of SARD)", "สูง (สงสัย SARD มาก)"],
+["Specific autoantibodies", "Autoantibody จำเพาะ"],
+["(tick positives · add titre / value)", "(ติ๊กตัวที่บวก · ใส่ titre / ค่า)"],
+["Search antibodies", "ค้นหา antibody"],
+["Interpretation", "การแปลผล"],
+["HEp-2 IFA is not for monitoring disease activity.", "HEp-2 IFA ไม่ใช้ติดตาม disease activity"],
+["Classification criteria", "เกณฑ์การจำแนกโรค"],
+["Disease", "โรค"],
+["Definitions & exclusions", "นิยามและข้อยกเว้น"],
+["Disease activity — all scores of one disease", "Disease activity — คะแนนทั้งหมดของโรคเดียว"],
+["Scores", "คะแนน"],
+["Export all scores (CSV)", "ส่งออกคะแนนทั้งหมด (CSV)"],
+["ANA patterns & autoantibodies — reference", "รูปแบบ ANA และ autoantibodies — ตารางอ้างอิง"],
+["Filter (e.g. SLE, Ro, nucleolar)", "กรอง (เช่น SLE, Ro, nucleolar)"],
+["Filter the reference table", "กรองตารางอ้างอิง"],
+["Result", "ผลลัพธ์"],
+["Copy failed", "คัดลอกไม่สำเร็จ"],
+["More", "เพิ่มเติม"],
+["Right", "ขวา"],
+["Left", "ซ้าย"],
+["Continue", "ให้ต่อ"],
+["Negative", "ลบ"],
+["Score", "คะแนน"],
+["Remission", "โรคสงบ"],
+["Low", "ต่ำ"],
+["Moderate", "ปานกลาง"],
+["High", "สูง"],
+["Surgery Periop Management", "การจัดการยาช่วงผ่าตัด"],
+["Vaccines on Immunosuppression", "วัคซีนขณะได้ยากดภูมิ"],
+["Weekly", "รายสัปดาห์"],
+["Anytime", "เวลาใดก็ได้"],
+["Daily", "ทุกวัน"],
+["Twice daily", "วันละสองครั้ง"],
+["Monthly", "รายเดือน"],
+["Week 4", "สัปดาห์ที่ 4"],
+["Every 4 weeks", "ทุก 4 สัปดาห์"],
+["Week 5", "สัปดาห์ที่ 5"],
+["Every 6 weeks", "ทุก 6 สัปดาห์"],
+["Week 7", "สัปดาห์ที่ 7"],
+["Every 8 weeks", "ทุก 8 สัปดาห์"],
+["Week 9", "สัปดาห์ที่ 9"],
+["Every 2 weeks", "ทุก 2 สัปดาห์"],
+["Week 3", "สัปดาห์ที่ 3"],
+["Every week", "ทุกสัปดาห์"],
+["Week 2", "สัปดาห์ที่ 2"],
+["Day 2", "วันที่ 2"],
+["Every 12 weeks", "ทุก 12 สัปดาห์"],
+["Week 13", "สัปดาห์ที่ 13"],
+["Day 4", "วันที่ 4"],
+["Continue usual dose", "ให้ขนาดปกติต่อ"],
+["Month 7", "เดือนที่ 7"],
+["SC weekly", "SC รายสัปดาห์"],
+["IV monthly", "IV รายเดือน"],
+["Platelets <50,000", "เกล็ดเลือด <50,000"],
+["Beyond the drugs", "นอกเหนือจากเรื่องยา"],
+["Planned date", "วันที่นัด"],
+["Hold or continue", "พักยาหรือให้ต่อ"],
+["Influenza: yearly", "ไข้หวัดใหญ่: ปีละครั้ง"],
+["Pneumococcal vaccination", "วัคซีนปอดอักเสบนิวโมคอคคัส"],
+["On immunosuppression", "ขณะได้ยากดภูมิ"],
+["Which diseases fit", "โรคใดเข้าได้"],
+["Joint involvement", "ข้อมีอาการ"],
+["Constitutional", "อาการทั่วร่าง"],
+["Fever >38.3 °C", "ไข้ >38.3 °C"],
+["Haematologic", "ระบบเลือด"],
+["Leukopenia <4×10⁹/L", "เม็ดเลือดขาวต่ำ <4×10⁹/L"],
+["Thrombocytopenia <100×10⁹/L", "เกล็ดเลือดต่ำ <100×10⁹/L"],
+["Autoimmune haemolysis", "เม็ดเลือดแดงแตกจากภูมิคุ้มกัน"],
+["Neuropsychiatric", "ระบบประสาทและจิตใจ"],
+["Seizure", "ชัก"],
+["Non-scarring alopecia", "ผมร่วงแบบไม่มีแผลเป็น"],
+["Oral ulcers", "แผลในปาก"],
+["Serosal", "เยื่อบุช่องต่างๆ"],
+["Musculoskeletal", "กระดูกและกล้ามเนื้อ"],
+["Renal", "ไต"],
+["Puffy fingers", "นิ้วบวม"],
+["Fingertip lesions", "รอยโรคปลายนิ้ว"],
+["Digital tip ulcers", "แผลปลายนิ้ว"],
+["Fingertip pitting scars", "แผลเป็นบุ๋มปลายนิ้ว"],
+["Abnormal nailfold capillaries", "หลอดเลือดฝอย nailfold ผิดปกติ"],
+["One typical episode", "กำเริบแบบเฉพาะหนึ่งครั้ง"],
+["Recurrent typical episodes", "กำเริบแบบเฉพาะซ้ำๆ"],
+["Inflammatory back pain", "ปวดหลังแบบอักเสบ"],
+["Enthesitis (heel)", "Enthesitis (ส้นเท้า)"],
+["Elevated CRP", "CRP สูง"],
+["Family history only", "มีเพียงประวัติครอบครัว"],
+["Personal history", "ประวัติของตนเอง"],
+["Current psoriasis", "Psoriasis ปัจจุบัน"],
+["Psoriatic nail dystrophy", "เล็บผิดปกติจาก psoriasis"],
+["Rheumatoid factor negative", "Rheumatoid factor ลบ"],
+["Cartilaginous involvement", "กระดูกอ่อนมีอาการ"],
+["Obstructive airway disease", "โรคทางเดินหายใจอุดกั้น"],
+["Nasal polyps", "ริดสีดวงจมูก"],
+["Sudden visual loss", "สูญเสียการมองเห็นฉับพลัน"],
+["New temporal headache", "ปวดขมับที่เพิ่งเกิด"],
+["Scalp tenderness", "หนังศีรษะกดเจ็บ"],
+["Female sex", "เพศหญิง"],
+["Vascular bruit", "เสียง bruit ที่หลอดเลือด"],
+["Reduced upper-extremity pulse", "ชีพจรแขนเบาลง"],
+["One", "หนึ่ง"],
+["Two", "สอง"],
+["Three or more", "สามหรือมากกว่า"],
+["Positive once", "บวกครั้งเดียว"],
+["Positive, persistent", "บวกคงอยู่"],
+["On chest imaging.", "จากภาพถ่ายทรวงอก"],
+["On biopsy.", "จาก biopsy"],
+["Blood eosinophil count.", "จำนวน eosinophil ในเลือด"],
+["Highest count recorded.", "ค่าสูงสุดที่เคยบันทึก"],
+["Classification, not diagnosis", "เป็นการจำแนกโรค ไม่ใช่การวินิจฉัย"],
+["Face", "ใบหน้า"],
+["Anterior chest", "อกด้านหน้า"],
+["Abdomen", "ท้อง"],
+["Tender joints (28)", "ข้อกดเจ็บ (28)"],
+["Swollen joints (28)", "ข้อบวม (28)"],
+["Evaluator global (0–10)", "ผู้ประเมินให้คะแนนภาพรวม (0–10)"],
+["Q4 tenderness (0–10)", "Q4 กดเจ็บ (0–10)"],
+["Inactive", "สงบ"],
+["Very high", "สูงมาก"],
+["Below 4", "ต่ำกว่า 4"],
+["Tender joints (68)", "ข้อกดเจ็บ (68)"],
+["Swollen joints (66)", "ข้อบวม (66)"],
+["Patient pain (0–10)", "ความปวดที่ผู้ป่วยประเมิน (0–10)"],
+["Immunological", "ระบบภูมิคุ้มกัน"],
+["Haematological", "ระบบเลือด"],
+["No activity", "ไม่มี activity"],
+["Mild", "เล็กน้อย"],
+["Active digital ulcers", "แผลปลายนิ้ว active"],
+["Not active", "ไม่ active"],
+["Date", "วันที่"],
+["Input", "ข้อมูลนำเข้า"],
+["Value", "ค่า"],
+["Category", "หมวด"],
+["Cut-offs", "เกณฑ์ตัด"],
+["Source", "แหล่งอ้างอิง"],
+["Saved", "บันทึกแล้ว"],
+["Download cancelled", "ยกเลิกการดาวน์โหลด"],
+["Copied", "คัดลอกแล้ว"],
+["New", "ใหม่"],
+["Fixed", "แก้ไข"],
+["Collapse all", "ยุบทั้งหมด"],
+["Expand all", "ขยายทั้งหมด"],
+["+ New case", "+ เคสใหม่"],
+["Print", "พิมพ์"],
+["Copy plan as text", "คัดลอกแผนเป็นข้อความ"],
+["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
+];
+const H=new Map([]);
+const P=[];
+const MAP=new Map(T.map(x=>[norm(x[0]),x[1]]));
+const ATTRS=["placeholder","title","aria-label"], SKIP="script,style,svg,textarea";
+const EN=new WeakMap(), ENA=new WeakMap(), ENH=new WeakMap(), QEN=new Map();
+let th=false; try{th=localStorage.getItem(KEY)==="th";}catch(e){}
+const find=s=>{const k=norm(s);if(!k)return null;if(MAP.has(k))return MAP.get(k);
+  for(const p of P){const m=k.match(p[0]);if(m)return typeof p[1]==="function"?p[1](m):k.replace(p[0],p[1]);}return null;};
+function text(n){
+  if(!n.parentElement||n.parentElement.closest(SKIP))return;
+  /* a label that starts or sits in an English advice line stays English */
+  const p=n.parentElement, box=/^(B|STRONG|EM|I|SPAN)$/.test(p.tagName)?p.parentElement:p;
+  if(th&&box&&[].some.call(box.childNodes,c=>c!==n&&c!==p&&((c.textContent||"").match(/\b[a-z]{3,}\b/g)||[]).length>=5))return;
+  const was=EN.get(n);
+  if(th){ if(was&&n.nodeValue===was.th)return; const t=find(n.nodeValue); if(t==null)return;
+    const v=n.nodeValue.match(/^\s*/)[0]+t+n.nodeValue.match(/\s*$/)[0]; EN.set(n,{en:n.nodeValue,th:v}); n.nodeValue=v; }
+  else if(was){ if(n.nodeValue===was.th)n.nodeValue=was.en; EN.delete(n); }
+}
+function elem(el){
+  if(el.closest(SKIP))return true;
+  for(const a of ATTRS){ if(!el.hasAttribute(a))continue; const m=ENA.get(el)||{}, v=el.getAttribute(a), was=m[a];
+    if(th){ if(was&&v===was.th)continue; const t=find(v); if(t!=null){m[a]={en:v,th:t};ENA.set(el,m);el.setAttribute(a,t);} }
+    else if(was){ if(v===was.th)el.setAttribute(a,was.en); delete m[a]; } }
+  /* a sentence with bold or italic words inside is swapped whole */
+  const w=ENH.get(el);
+  if(w){ if(el.innerHTML===w.th){ if(!th){el.innerHTML=w.en;ENH.delete(el);} return true; } ENH.delete(el); }
+  if(th&&el.firstElementChild){ const k=norm(el.innerHTML); if(H.has(k)){const en=el.innerHTML;el.innerHTML=H.get(k);ENH.set(el,{en,th:el.innerHTML});return true;} }
+  return false;
+}
+function swap(node){
+  if(node.nodeType===3){text(node);return;}
+  if(node.nodeType!==1||elem(node))return;
+  for(const c of node.childNodes)swap(c);
+}
+/* the English words behind whatever is on screen, for saved fold settings */
+function english(el){
+  if(el.nodeType===3){const w=EN.get(el);return w&&el.nodeValue===w.th?w.en:el.nodeValue;}
+  return [...el.childNodes].map(english).join("");
+}
+function paint(){
+  root.lang=th?"th":"en";
+  const b=document.getElementById("langBtn");
+  if(b){b.textContent=th?"EN":"ไทย";b.setAttribute("aria-label",th?"Switch to English":"เปลี่ยนเป็นภาษาไทย");}
+}
+function apply(){ paint(); if(window.thaiRender)window.thaiRender(); swap(document.body); }
+function set(v){ th=v==="th"; try{localStorage.setItem(KEY,v);}catch(e){} apply(); }
+/* run something with the screen in English (copy and print), then put Thai back */
+let held=false;
+function hold(){ if(!th||held)return; held=true; th=false; apply(); }
+function release(){ if(!held)return; held=false; th=true; apply(); }
+window.Thai={Q:(e,t)=>{if(!th)return e;QEN.set(norm(t.replace(/<[^>]*>/g,"")),norm(e.replace(/<[^>]*>/g,"")));return t;},
+  english:el=>{const s=norm(english(el));return QEN.get(s)||s;},
+  isThai:()=>th, set, hold, release};
+paint(); swap(document.body);
+const b=document.getElementById("langBtn"); if(b)b.addEventListener("click",()=>set(th?"en":"th"));
+new MutationObserver(list=>{ if(!th)return; for(const m of list){
+  if(m.type==="childList"&&H.size&&elem(m.target))continue;
+  if(m.type==="characterData")text(m.target); else if(m.type==="attributes")elem(m.target); else m.addedNodes.forEach(swap); }
+}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+window.addEventListener("beforeprint",hold); window.addEventListener("afterprint",release);
+})();
+
+/* RHEUMA: the suite tells its pages the language; copy and export run with the screen in English */
+window.addEventListener("message",e=>{const v=e.data&&e.data.rheumLang;if(v&&(v==="th")!==window.Thai.isThai())window.Thai.set(v);});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");
+  if(!b||b.id==="langBtn"||!window.Thai.isThai()||!/copy|export|download|print|คัดลอก|ส่งออก|ดาวน์โหลด|พิมพ์/i.test(b.textContent))return;
+  window.Thai.hold();setTimeout(window.Thai.release,0);},true);
+</script>
+<script>if(location.href==="about:srcdoc"){var l=document.getElementById("langBtn");if(l)l.style.display="none";}</script>
 <script id="zfold">
 /* ---------- collapsible blocks ---------- */
 (function(){
@@ -1889,7 +2185,7 @@ paint();
     if(k.parentElement!==b)return null;
     return (k===x||k.children.length<=2)?k:null;   /* heading buried in a content wrapper: leave the block alone */
   }
-  function name(b,h){var t=h.querySelector('h1,h2,h3,h4')||h;return (t.textContent||'').replace(/\s+/g,' ').trim().replace(/^[0-9]+[a-z]?\s+/i,'').slice(0,48);}
+  function name(b,h){var t=h.querySelector('h1,h2,h3,h4')||h;return (window.Thai?window.Thai.english(t):t.textContent||'').replace(/\s+/g,' ').trim().replace(/^[0-9]+[a-z]?\s+/i,'').slice(0,48);}
   function setState(b,closed){
     if(closed)b.setAttribute('data-zf','closed');else b.removeAttribute('data-zf');
     var h=b.querySelector('.zf-head');if(h)h.setAttribute('aria-expanded',String(!closed));

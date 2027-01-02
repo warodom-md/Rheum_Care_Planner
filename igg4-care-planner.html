@@ -786,6 +786,7 @@ button:active:not(:disabled){filter:brightness(.93)}
   </div>
   <div class="sp"></div>
   <button type="button" class="btn new" data-new>+ New case</button>
+  <button type="button" class="lng" id="langBtn" aria-label="เปลี่ยนเป็นภาษาไทย">ไทย</button>
   <div class="seg-theme" role="group" aria-label="Theme">
     <button data-theme-set="light">Light</button><button data-theme-set="auto" class="on">Auto</button><button data-theme-set="dark">Dark</button>
   </div>
@@ -936,6 +937,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
+  {version:'v1.3.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
   {version:'v1.2.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.2.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.1.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest).","Treatment from the 2015 international consensus guidance (statements 1–7, Table 4): urgent-organ list, prednisone 30–40 mg induction and taper, rituximab when glucocorticoids are contraindicated, maintenance and relapse. Was N/A.","First release: IgG4-related disease planner. 2019 ACR/EULAR classification in three steps (entry, 32 exclusions, 8 weighted inclusion domains, ≥20 points) and a work-up list of the excluded mimics. Treatment shows N/A until the 2015 international consensus is reviewed."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.",]}
@@ -978,6 +980,173 @@ if(mq){if(mq.addEventListener)mq.addEventListener('change',paint);else if(mq.add
 paint();
 })();
 </script>
+<style id="lang-btn">.lng{border:1px solid var(--rule-2);border-radius:7px;background:transparent;color:var(--ink-2);padding:4px 10px;min-height:30px;font:600 13px/1 inherit;cursor:pointer}.top>.lng{order:1}@media (max-width:640px){.top>div:first-child{flex-basis:calc(100% - 156px)!important}.top>.lng{min-height:40px;min-width:44px}}@media print{.lng{display:none!important}}</style>
+<script id="app-thai">
+/* Thai for the app's own screens. Static text is swapped from the list below (and swapped back);
+   results and advice are written in both languages in the app script with Q(english, thai).
+   Screens only: advice, references, drug names and copied or printed plans stay English.
+   A new English sentence needs its Thai here or in Q(), or it simply shows in English. */
+(function(){
+"use strict";
+const KEY="rheum-lang", root=document.documentElement;
+const norm=s=>s.replace(/\s+/g," ").trim();
+const T=[
+["Guidelines used", "แนวทางที่ใช้"],
+["+ New case", "+ เคสใหม่"],
+["Theme", "ธีม"],
+["Light", "สว่าง"],
+["Auto", "อัตโนมัติ"],
+["Dark", "มืด"],
+["Clear · new case", "ล้าง · เคสใหม่"],
+["Examples:", "ตัวอย่าง:"],
+["Copy plan as text", "คัดลอกแผนเป็นข้อความ"],
+["Print", "พิมพ์"],
+["Action:", "สิ่งที่ต้องทำ:"],
+["urgent / today", "เร่งด่วน / วันนี้"],
+["avoid / stop", "เลี่ยง / หยุด"],
+["Sources", "แหล่งอ้างอิง"],
+["View", "มุมมอง"],
+["Inputs", "ข้อมูลที่กรอก"],
+["Plan", "แผน"],
+["What's new", "มีอะไรใหม่"],
+["Version history", "ประวัติเวอร์ชัน"],
+["Close", "ปิด"],
+["Reference table", "ตารางอ้างอิง"],
+["Pathogenesis", "พยาธิกำเนิด"],
+["Genetic vs Environmental Factors", "ปัจจัยพันธุกรรมและสิ่งแวดล้อม"],
+["Clinical Symptoms", "อาการทางคลินิก"],
+["Diagnostic Criteria", "เกณฑ์การวินิจฉัย"],
+["Antibodies and Markers", "Antibody และ marker"],
+["Activity and Classification", "Activity และการจำแนก"],
+["Management", "การรักษา"],
+["Safety", "ความปลอดภัย"],
+["Genetic — strongest first", "พันธุกรรม — เรียงจากแรงสุด"],
+["Environmental — strongest first", "สิ่งแวดล้อม — เรียงจากแรงสุด"],
+["Step 1 · entry", "ขั้นที่ 1 · เกณฑ์เข้า"],
+["Autoimmune pancreatitis", "ตับอ่อนอักเสบจาก autoimmune"],
+["Glands + retroperitoneum", "ต่อม + retroperitoneum"],
+["Excluded (ANCA+)", "ตัดออก (ANCA+)"],
+["Step 2 · exclusions", "ขั้นที่ 2 · เกณฑ์ตัดออก"],
+["Step 3 · inclusion domains", "ขั้นที่ 3 · ด้านที่นับคะแนน"],
+["Treatment status", "สถานะการรักษา"],
+["Symptomatic, active disease", "โรค active มีอาการ"],
+["Not yet treated", "ยังไม่ได้รักษา"],
+["Glucocorticoids contraindicated", "ห้ามใช้ glucocorticoid"],
+["In remission after induction", "สงบหลัง induction"],
+["High relapse risk", "เสี่ยงกลับเป็นซ้ำสูง"],
+["Relapse after stopping treatment", "กลับเป็นซ้ำหลังหยุดยา"],
+["Organs needing urgent treatment (consensus Table 4)", "อวัยวะที่ต้องรักษาเร่งด่วน (consensus Table 4)"],
+["IgG4-RD plan", "แผนดูแล IgG4-RD"],
+["Expanded CD4+ cytotoxic T cells are a hallmark", "CD4+ cytotoxic T cell ที่ขยายจำนวนเป็นลักษณะเด่น"],
+["Type 1 autoimmune pancreatitis: painless jaundice in 70%", "Autoimmune pancreatitis ชนิดที่ 1: ดีซ่านไม่ปวดใน 70%"],
+["Fibrotic forms often have normal IgG4", "แบบที่มีพังผืดมัก IgG4 ปกติ"],
+["IgG4-RD Responder Index for activity", "IgG4-RD Responder Index สำหรับ activity"],
+["Biopsy to exclude cancer and mimics", "Biopsy เพื่อตัดมะเร็งและโรคเลียนแบบ"],
+["Classification", "การจำแนก"],
+["Plan copied", "คัดลอกแผนแล้ว"],
+["Copy failed", "คัดลอกไม่สำเร็จ"],
+["More", "เพิ่มเติม"],
+["Treatment", "การรักษา"],
+["Clinical", "ทางคลินิก"],
+["Fever", "ไข้"],
+["Serological", "Serology"],
+["Peripheral eosinophilia", "Eosinophil ในเลือดสูง"],
+["Other disease-specific autoantibody", "Autoantibody จำเพาะต่อโรคอื่น"],
+["Radiological", "ทางรังสี"],
+["Rapid radiological progression", "ภาพรังสีลุกลามเร็ว"],
+["Splenomegaly", "ม้ามโต"],
+["Pathological", "ทางพยาธิวิทยา"],
+["Prominent neutrophilic inflammation", "การอักเสบที่ neutrophil เด่น"],
+["Necrotising vasculitis", "หลอดเลือดอักเสบเนื้อตาย"],
+["Prominent necrosis", "เนื้อตายเด่น"],
+["Primarily granulomatous inflammation", "การอักเสบแบบ granuloma เป็นหลัก"],
+["Known diagnosis", "การวินิจฉัยที่ทราบอยู่แล้ว"],
+["Uninformative biopsy", "Biopsy ให้ข้อมูลไม่ได้"],
+["Dense lymphocytic infiltrate", "เซลล์ lymphocyte แทรกหนาแน่น"],
+["No set involved", "ไม่มีชุดใดเข้า"],
+["One set involved", "เข้าหนึ่งชุด"],
+["Chest", "ทรวงอก"],
+["Kidney", "ไต"],
+["Hypocomplementaemia", "Complement ต่ำ"],
+["Inclusion points <b>", "คะแนนเกณฑ์เข้า <b>"],
+["Work-up", "การตรวจเพิ่มเติม"],
+["Excluded", "ถูกคัดออก"],
+["Exclusions", "ข้อยกเว้น"],
+["New", "ใหม่"],
+["Fixed", "แก้ไข"],
+["Collapse all", "ยุบทั้งหมด"],
+["Expand all", "ขยายทั้งหมด"],
+["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
+];
+const H=new Map([]);
+const P=[];
+const MAP=new Map(T.map(x=>[norm(x[0]),x[1]]));
+const ATTRS=["placeholder","title","aria-label"], SKIP="script,style,svg,textarea";
+const EN=new WeakMap(), ENA=new WeakMap(), ENH=new WeakMap(), QEN=new Map();
+let th=false; try{th=localStorage.getItem(KEY)==="th";}catch(e){}
+const find=s=>{const k=norm(s);if(!k)return null;if(MAP.has(k))return MAP.get(k);
+  for(const p of P){const m=k.match(p[0]);if(m)return typeof p[1]==="function"?p[1](m):k.replace(p[0],p[1]);}return null;};
+function text(n){
+  if(!n.parentElement||n.parentElement.closest(SKIP))return;
+  /* a label that starts or sits in an English advice line stays English */
+  const p=n.parentElement, box=/^(B|STRONG|EM|I|SPAN)$/.test(p.tagName)?p.parentElement:p;
+  if(th&&box&&[].some.call(box.childNodes,c=>c!==n&&c!==p&&((c.textContent||"").match(/\b[a-z]{3,}\b/g)||[]).length>=5))return;
+  const was=EN.get(n);
+  if(th){ if(was&&n.nodeValue===was.th)return; const t=find(n.nodeValue); if(t==null)return;
+    const v=n.nodeValue.match(/^\s*/)[0]+t+n.nodeValue.match(/\s*$/)[0]; EN.set(n,{en:n.nodeValue,th:v}); n.nodeValue=v; }
+  else if(was){ if(n.nodeValue===was.th)n.nodeValue=was.en; EN.delete(n); }
+}
+function elem(el){
+  if(el.closest(SKIP))return true;
+  for(const a of ATTRS){ if(!el.hasAttribute(a))continue; const m=ENA.get(el)||{}, v=el.getAttribute(a), was=m[a];
+    if(th){ if(was&&v===was.th)continue; const t=find(v); if(t!=null){m[a]={en:v,th:t};ENA.set(el,m);el.setAttribute(a,t);} }
+    else if(was){ if(v===was.th)el.setAttribute(a,was.en); delete m[a]; } }
+  /* a sentence with bold or italic words inside is swapped whole */
+  const w=ENH.get(el);
+  if(w){ if(el.innerHTML===w.th){ if(!th){el.innerHTML=w.en;ENH.delete(el);} return true; } ENH.delete(el); }
+  if(th&&el.firstElementChild){ const k=norm(el.innerHTML); if(H.has(k)){const en=el.innerHTML;el.innerHTML=H.get(k);ENH.set(el,{en,th:el.innerHTML});return true;} }
+  return false;
+}
+function swap(node){
+  if(node.nodeType===3){text(node);return;}
+  if(node.nodeType!==1||elem(node))return;
+  for(const c of node.childNodes)swap(c);
+}
+/* the English words behind whatever is on screen, for saved fold settings */
+function english(el){
+  if(el.nodeType===3){const w=EN.get(el);return w&&el.nodeValue===w.th?w.en:el.nodeValue;}
+  return [...el.childNodes].map(english).join("");
+}
+function paint(){
+  root.lang=th?"th":"en";
+  const b=document.getElementById("langBtn");
+  if(b){b.textContent=th?"EN":"ไทย";b.setAttribute("aria-label",th?"Switch to English":"เปลี่ยนเป็นภาษาไทย");}
+}
+function apply(){ paint(); if(window.thaiRender)window.thaiRender(); swap(document.body); }
+function set(v){ th=v==="th"; try{localStorage.setItem(KEY,v);}catch(e){} apply(); }
+/* run something with the screen in English (copy and print), then put Thai back */
+let held=false;
+function hold(){ if(!th||held)return; held=true; th=false; apply(); }
+function release(){ if(!held)return; held=false; th=true; apply(); }
+window.Thai={Q:(e,t)=>{if(!th)return e;QEN.set(norm(t.replace(/<[^>]*>/g,"")),norm(e.replace(/<[^>]*>/g,"")));return t;},
+  english:el=>{const s=norm(english(el));return QEN.get(s)||s;},
+  isThai:()=>th, set, hold, release};
+paint(); swap(document.body);
+const b=document.getElementById("langBtn"); if(b)b.addEventListener("click",()=>set(th?"en":"th"));
+new MutationObserver(list=>{ if(!th)return; for(const m of list){
+  if(m.type==="childList"&&H.size&&elem(m.target))continue;
+  if(m.type==="characterData")text(m.target); else if(m.type==="attributes")elem(m.target); else m.addedNodes.forEach(swap); }
+}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+window.addEventListener("beforeprint",hold); window.addEventListener("afterprint",release);
+})();
+
+/* RHEUMA: the suite tells its pages the language; copy and export run with the screen in English */
+window.addEventListener("message",e=>{const v=e.data&&e.data.rheumLang;if(v&&(v==="th")!==window.Thai.isThai())window.Thai.set(v);});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");
+  if(!b||b.id==="langBtn"||!window.Thai.isThai()||!/copy|export|download|print|คัดลอก|ส่งออก|ดาวน์โหลด|พิมพ์/i.test(b.textContent))return;
+  window.Thai.hold();setTimeout(window.Thai.release,0);},true);
+</script>
+<script>if(location.href==="about:srcdoc"){var l=document.getElementById("langBtn");if(l)l.style.display="none";}</script>
 <script id="zfold">
 /* ---------- collapsible blocks ---------- */
 (function(){
@@ -993,7 +1162,7 @@ paint();
     if(k.parentElement!==b)return null;
     return (k===x||k.children.length<=2)?k:null;   /* heading buried in a content wrapper: leave the block alone */
   }
-  function name(b,h){var t=h.querySelector('h1,h2,h3,h4')||h;return (t.textContent||'').replace(/\s+/g,' ').trim().replace(/^[0-9]+[a-z]?\s+/i,'').slice(0,48);}
+  function name(b,h){var t=h.querySelector('h1,h2,h3,h4')||h;return (window.Thai?window.Thai.english(t):t.textContent||'').replace(/\s+/g,' ').trim().replace(/^[0-9]+[a-z]?\s+/i,'').slice(0,48);}
   function setState(b,closed){
     if(closed)b.setAttribute('data-zf','closed');else b.removeAttribute('data-zf');
     var h=b.querySelector('.zf-head');if(h)h.setAttribute('aria-expanded',String(!closed));

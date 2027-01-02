@@ -1982,7 +1982,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
-  {version:'v1.4.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
+  {version:'v1.4.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.',"The title header now has a soft colour for the app’s topic."],bugs:[]},
   {version:'v1.3.3',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.3.2","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":["AIHA and thrombocytopenia steroid doses corrected to their sources, which are now shown beside them: AIHA taper from day 14–21 with monthly steps and a first IV dose of e.g. 500 mg in fulminant disease (was 2–4 weeks at full dose and 0.5–1 g × 3), per the 2020 international consensus; thrombocytopenia prednisolone 0.5–0.7 mg/kg/day after the pulse (was 0.5–1)."]},
  {"version":"v1.2.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest)."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.",]},
@@ -2232,6 +2232,7 @@ const T=[
 ["Fixed", "แก้ไข"],
 ["Collapse all", "ยุบทั้งหมด"],
 ["Expand all", "ขยายทั้งหมด"],
+["The title header now has a soft colour for the app’s topic.", "หัวข้อแอปมีพื้นสีอ่อนตามหมวดของแอปแล้ว"],
 ["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
 ];
 const H=new Map([]);
@@ -4088,7 +4089,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
-  {version:'v1.5.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
+  {version:'v1.5.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.',"The title header now has a soft colour for the app’s topic."],bugs:[]},
   {version:'v1.4.4',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.4.3","date":"December 18, 2026","features":["Updated to the EULAR 2025 RA recommendations: when the first csDMARD strategy fails, add a bDMARD (or a JAK inhibitor after a risk check) whatever the prognostic factors; a second csDMARD round is shown only as a fallback when a biologic is not available or affordable. In sustained remission, continue the DMARDs; dose reduction is optional.","Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":["Steroid bridge: the 7.5–10 mg/day, methylprednisolone 120 mg IM and ≤10 mg/day figures were removed because EULAR 2025 and ACR 2021 give no dose; now shown as N/A with the time limit.","Routine trough-level testing for infliximab / adalimumab removed (EULAR 2025: not required).","Steroid taper, methotrexate reduction and triamcinolone joint doses now follow named sources: ESE/ES 2024 taper steps (was −2.5 mg every 2 weeks), continue methotrexate first with half dose as the only tested step (was −2.5 mg every 3 months), and label doses by joint size (the wrist-specific dose had no source).","Dose reduction of biologics and JAK inhibitors in remission: continuing is now shown first, each step names its trial and flare rate, and infliximab, tocilizumab, sarilumab, tofacitinib and filgotinib show N/A because no supported lasting step was found.","Dose increases of biologics and JAK inhibitors now follow the product labels: infliximab up to every 4 weeks (the every-6-weeks step was not in a label), adalimumab only without methotrexate; baricitinib 2 mg and filgotinib 100 mg from age 65 or with VTE, cardiovascular or cancer risk (was age 75).","Infliximab and certolizumab: the Now column showed only the first loading dose; it shows the maintenance dose."]},
  {"version":"v1.2.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest)."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.",]},
@@ -4344,6 +4345,7 @@ const T=[
 ["Fixed", "แก้ไข"],
 ["Collapse all", "ยุบทั้งหมด"],
 ["Expand all", "ขยายทั้งหมด"],
+["The title header now has a soft colour for the app’s topic.", "หัวข้อแอปมีพื้นสีอ่อนตามหมวดของแอปแล้ว"],
 ["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
 ];
 const H=new Map([]);
@@ -5990,7 +5992,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
-  {version:'v1.4.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
+  {version:'v1.4.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.',"The title header now has a soft colour for the app’s topic."],bugs:[]},
   {version:'v1.3.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.3.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.2.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest)."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.",]},
@@ -6229,6 +6231,7 @@ const T=[
 ["Fixed", "แก้ไข"],
 ["Collapse all", "ยุบทั้งหมด"],
 ["Expand all", "ขยายทั้งหมด"],
+["The title header now has a soft colour for the app’s topic.", "หัวข้อแอปมีพื้นสีอ่อนตามหมวดของแอปแล้ว"],
 ["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
 ];
 const H=new Map([]);
@@ -7766,7 +7769,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
-  {version:'v1.4.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
+  {version:'v1.4.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.',"The title header now has a soft colour for the app’s topic."],bugs:[]},
   {version:'v1.3.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.3.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.2.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest)."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.",]},
@@ -8016,6 +8019,7 @@ const T=[
 ["Fixed", "แก้ไข"],
 ["Collapse all", "ยุบทั้งหมด"],
 ["Expand all", "ขยายทั้งหมด"],
+["The title header now has a soft colour for the app’s topic.", "หัวข้อแอปมีพื้นสีอ่อนตามหมวดของแอปแล้ว"],
 ["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
 ];
 const H=new Map([]);
@@ -9505,7 +9509,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
-  {version:'v1.4.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
+  {version:'v1.4.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.',"The title header now has a soft colour for the app’s topic."],bugs:[]},
   {version:'v1.3.3',date:'December 26, 2026',features:[],bugs:['Allopurinol start below CrCl 30: the 25 mg minimum and the rounding to 25 mg steps are removed, as no source was found for them. The plan now shows the Thai dose as calculated (1.5 mg × eGFR, at most 50 mg/day) and the US label schedule: 50 mg every other day at eGFR above 15 to 30, twice a week at 5 to 15, once a week below 5. On dialysis the start is N/A, as neither source gives one.']},
   {version:'v1.3.2',date:'December 25, 2026',features:[],bugs:['Allopurinol start and step now go by CrCl (Cockcroft-Gault), as in Table 4 of the 2026 Thai gout guideline, and match the Kidney Dose Helper. Enter a weight; without one eGFR is used and the plan says so. Below 30 the start is still 1.5 mg × eGFR, now with the sum shown and at most 50 mg (ACR 2012, CKD stage 4 or worse).']},
   {version:'v1.3.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
@@ -9737,6 +9741,7 @@ const T=[
 ["Fixed", "แก้ไข"],
 ["Collapse all", "ยุบทั้งหมด"],
 ["Expand all", "ขยายทั้งหมด"],
+["The title header now has a soft colour for the app’s topic.", "หัวข้อแอปมีพื้นสีอ่อนตามหมวดของแอปแล้ว"],
 ["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
 ];
 const H=new Map([]);
@@ -11243,7 +11248,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
-  {version:'v1.3.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
+  {version:'v1.3.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.',"The title header now has a soft colour for the app’s topic."],bugs:[]},
   {version:'v1.2.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.2.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.1.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest)."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.",]},
@@ -11463,6 +11468,7 @@ const T=[
 ["Fixed", "แก้ไข"],
 ["Collapse all", "ยุบทั้งหมด"],
 ["Expand all", "ขยายทั้งหมด"],
+["The title header now has a soft colour for the app’s topic.", "หัวข้อแอปมีพื้นสีอ่อนตามหมวดของแอปแล้ว"],
 ["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
 ];
 const H=new Map([]);
@@ -12672,7 +12678,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
-  {version:'v1.4.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
+  {version:'v1.4.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.',"The title header now has a soft colour for the app’s topic."],bugs:[]},
   {version:'v1.3.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.3.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.2.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest).","IgA vasculitis in children: SHARE 2019 recommendations — classification, biopsy, kidney work-up and nephrologist / biopsy thresholds (UP:UC, eGFR <80), analgesia and NSAIDs, glucocorticoid indications and doses (prednisolone 1–2 mg/kg/day, methylprednisolone 10–30 mg/kg max 1 g × 3), no prophylactic steroid, and mild / moderate / severe nephritis treatment."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.",]},
@@ -12864,6 +12870,7 @@ const T=[
 ["Fixed", "แก้ไข"],
 ["Collapse all", "ยุบทั้งหมด"],
 ["Expand all", "ขยายทั้งหมด"],
+["The title header now has a soft colour for the app’s topic.", "หัวข้อแอปมีพื้นสีอ่อนตามหมวดของแอปแล้ว"],
 ["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
 ];
 const H=new Map([]);
@@ -13855,7 +13862,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
-  {version:'v1.3.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
+  {version:'v1.3.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.',"The title header now has a soft colour for the app’s topic."],bugs:[]},
   {version:'v1.2.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.2.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.1.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest)."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.",]},
@@ -14005,6 +14012,7 @@ const T=[
 ["Fixed", "แก้ไข"],
 ["Collapse all", "ยุบทั้งหมด"],
 ["Expand all", "ขยายทั้งหมด"],
+["The title header now has a soft colour for the app’s topic.", "หัวข้อแอปมีพื้นสีอ่อนตามหมวดของแอปแล้ว"],
 ["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
 ];
 const H=new Map([]);
@@ -14964,7 +14972,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
-  {version:'v1.3.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
+  {version:'v1.3.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.',"The title header now has a soft colour for the app’s topic."],bugs:[]},
   {version:'v1.2.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.2.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.1.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest).","MAS lab check: enter ferritin, platelets, AST, triglycerides and fibrinogen to apply the 2016 EULAR/ACR/PRINTO MAS classification (ferritin >684 + any 2 of platelets ≤181, AST >48, TG >156, fibrinogen ≤360, in a febrile patient). Was N/A.","First release: Still’s disease (AOSD / sJIA) planner. Yamaguchi criteria with exclusions, EULAR/PReS 2024 operational definition and biomarkers, treat-to-target milestones at day 7, week 4, month 3 and month 6, early IL-1 / IL-6 inhibition with label doses (canakinumab, anakinra; tocilizumab sJIA), biologic tapering rule, MAS features and treatment, lung-disease screening. MAS classification thresholds show N/A until the 2016 criteria are reviewed."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.",]}
@@ -15120,6 +15128,7 @@ const T=[
 ["Fixed", "แก้ไข"],
 ["Collapse all", "ยุบทั้งหมด"],
 ["Expand all", "ขยายทั้งหมด"],
+["The title header now has a soft colour for the app’s topic.", "หัวข้อแอปมีพื้นสีอ่อนตามหมวดของแอปแล้ว"],
 ["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
 ];
 const H=new Map([]);
@@ -16022,7 +16031,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
-  {version:'v1.2.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
+  {version:'v1.2.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.',"The title header now has a soft colour for the app’s topic."],bugs:[]},
   {version:'v1.1.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.1.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.0.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest).","First release: Behçet’s syndrome planner. ICBD 2014 score, organ-by-organ treatment from the 2018 EULAR recommendations 1–10 (skin and mucosa, joints, eye, venous and arterial disease, gut, nervous system) with the parenchymal-disease glucocorticoid regimen; anticoagulation warning with pulmonary artery aneurysm."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.",]}
@@ -16169,6 +16178,7 @@ const T=[
 ["Fixed", "แก้ไข"],
 ["Collapse all", "ยุบทั้งหมด"],
 ["Expand all", "ขยายทั้งหมด"],
+["The title header now has a soft colour for the app’s topic.", "หัวข้อแอปมีพื้นสีอ่อนตามหมวดของแอปแล้ว"],
 ["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
 ];
 const H=new Map([]);
@@ -17024,7 +17034,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
-  {version:'v1.2.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
+  {version:'v1.2.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.',"The title header now has a soft colour for the app’s topic."],bugs:[]},
   {version:'v1.1.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.1.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.0.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest).","First release: CPPD planner. 2023 ACR/EULAR classification (entry, exclusion, sufficient criteria, weighted domains A–H, >56 points) and EULAR 2011 management by phenotype (acute, recurrent, chronic inflammatory, OA with CPPD, asymptomatic chondrocalcinosis) with the metabolic screen."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.",]}
@@ -17155,6 +17165,7 @@ const T=[
 ["Fixed", "แก้ไข"],
 ["Collapse all", "ยุบทั้งหมด"],
 ["Expand all", "ขยายทั้งหมด"],
+["The title header now has a soft colour for the app’s topic.", "หัวข้อแอปมีพื้นสีอ่อนตามหมวดของแอปแล้ว"],
 ["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
 ];
 const H=new Map([]);
@@ -18017,7 +18028,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
-  {version:'v1.3.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
+  {version:'v1.3.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.',"The title header now has a soft colour for the app’s topic."],bugs:[]},
   {version:'v1.2.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.2.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.1.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest).","Treatment from the 2015 international consensus guidance (statements 1–7, Table 4): urgent-organ list, prednisone 30–40 mg induction and taper, rituximab when glucocorticoids are contraindicated, maintenance and relapse. Was N/A.","First release: IgG4-related disease planner. 2019 ACR/EULAR classification in three steps (entry, 32 exclusions, 8 weighted inclusion domains, ≥20 points) and a work-up list of the excluded mimics. Treatment shows N/A until the 2015 international consensus is reviewed."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.",]}
@@ -18156,6 +18167,7 @@ const T=[
 ["Fixed", "แก้ไข"],
 ["Collapse all", "ยุบทั้งหมด"],
 ["Expand all", "ขยายทั้งหมด"],
+["The title header now has a soft colour for the app’s topic.", "หัวข้อแอปมีพื้นสีอ่อนตามหมวดของแอปแล้ว"],
 ["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
 ];
 const H=new Map([]);
@@ -19007,7 +19019,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
-  {version:'v1.2.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
+  {version:'v1.2.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.',"The title header now has a soft colour for the app’s topic."],bugs:[]},
   {version:'v1.1.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.1.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.0.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest).","First release: mixed connective tissue disease planner. Japan 2019 diagnostic criteria (common manifestations, anti-U1-RNP, characteristic organ involvement, overlap groups A–C, child rule, disease-marker antibody caution) with organ-directed links to the SLE, SSc and myositis guides."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.",]}
@@ -19140,6 +19152,7 @@ const T=[
 ["Collapse all", "ยุบทั้งหมด"],
 ["Expand all", "ขยายทั้งหมด"],
 ["Print", "พิมพ์"],
+["The title header now has a soft colour for the app’s topic.", "หัวข้อแอปมีพื้นสีอ่อนตามหมวดของแอปแล้ว"],
 ["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
 ];
 const H=new Map([]);
@@ -20115,7 +20128,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
-  {version:'v1.3.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
+  {version:'v1.3.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.',"The title header now has a soft colour for the app’s topic."],bugs:[]},
   {version:'v1.2.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.2.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.1.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest)."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.",]},
@@ -20267,6 +20280,7 @@ const T=[
 ["Fixed", "แก้ไข"],
 ["Collapse all", "ยุบทั้งหมด"],
 ["Expand all", "ขยายทั้งหมด"],
+["The title header now has a soft colour for the app’s topic.", "หัวข้อแอปมีพื้นสีอ่อนตามหมวดของแอปแล้ว"],
 ["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
 ];
 const H=new Map([]);
@@ -22023,7 +22037,7 @@ renderS();renderV();renderA();mSync();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
-  {version:'v1.4.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
+  {version:'v1.4.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.',"The title header now has a soft colour for the app’s topic."],bugs:[]},
   {version:'v1.3.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.3.0","date":"December 18, 2026","features":["Phone: an Inputs / Result bar at the bottom of every tool, with a live summary (drugs to hold and earliest date, patterns and antibodies, criteria verdict, activity score).","ANA & Autoantibodies: the pleomorphic, cytoplasmic and mitotic pattern groups start folded (tap or search to open); the 42 antibodies are grouped by disease as compact chips.","Phone header: only the title, theme button and a menu button; the other header items are in the menu.","Home: a search box over every guide and tool (drug, antibody, pattern, criteria, score or problem) and a Recently used row.","Source lists are folded under Sources; the cautions stay visible.","Criteria: every set now has numbered definitions and an exclusions box, restated from the original papers; tap a number to read the definition under its criterion. Myositis: a muscle biopsy is required when there is no typical skin rash."],"bugs":["Vaccines: the Patient card started folded, so the form looked empty.","Criteria: the score block started folded and hid the result."]},
  {"version":"v1.2.0","date":"December 17, 2026","features":["Surgery Periop: compact drug picker — chips wrap side by side; only the drug groups the guideline gives for the chosen diagnosis are shown (ticked drugs always stay); one chip per drug with a route / interval choice (infliximab, golimumab, certolizumab, belimumab, abatacept, tocilizumab); a Find-a-drug search; the hold / continue rule shown on each ticked chip; and one Last dose list for the dates."],"bugs":[]},
@@ -22291,6 +22305,7 @@ const T=[
 ["+ New case", "+ เคสใหม่"],
 ["Print", "พิมพ์"],
 ["Copy plan as text", "คัดลอกแผนเป็นข้อความ"],
+["The title header now has a soft colour for the app’s topic.", "หัวข้อแอปมีพื้นสีอ่อนตามหมวดของแอปแล้ว"],
 ["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
 ];
 const H=new Map([]);
@@ -23436,7 +23451,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
-  {version:'v1.4.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:['The page no longer scrolls sideways on laptop screens when blocks are open.']},
+  {version:'v1.4.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.',"The title header now has a soft colour for the app’s topic."],bugs:['The page no longer scrolls sideways on laptop screens when blocks are open.']},
   {version:'v1.3.2',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.3.1","date":"December 18, 2026","features":["Starting dose by condition: a searchable table of 31 conditions (AIHA, ITP, lupus, vasculitis, PMR, myositis, IgG4-RD, Behçet’s, gout and more) with the oral start, IV pulse, taper and source. Enter a weight to see mg/day with the source’s maximum applied; N/A where the source gives no dose.","Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button, in the header; the source list is folded under Sources and the decision-support note stays visible."],"bugs":["AIHA now follows the 2020 international consensus: taper from day 14–21 with monthly steps, first IV dose for fulminant disease, and steroids marked as not to be used in cold agglutinin disease."]},
  {"version":"v1.1.0","date":"December 16, 2026","features":["Dose thresholds by condition: a table of guideline triggers (physiologic range, HPA-axis suppression, dose bands, osteoporosis care, PJP prophylaxis, vaccine immunosuppression, stress cover) with the threshold for each glucocorticoid; rows the entered dose and duration meet are highlighted.",],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background."]},
@@ -23581,6 +23596,7 @@ const T=[
 ["Fixed", "แก้ไข"],
 ["Collapse all", "ยุบทั้งหมด"],
 ["Expand all", "ขยายทั้งหมด"],
+["The title header now has a soft colour for the app’s topic.", "หัวข้อแอปมีพื้นสีอ่อนตามหมวดของแอปแล้ว"],
 ["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
 ];
 const H=new Map([]);

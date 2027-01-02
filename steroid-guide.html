@@ -499,6 +499,7 @@ table.sdx tr[hidden]{display:none!important}
 @media (max-width:640px){table.sdx,table.sdx tbody{display:block}table.sdx thead{display:none}table.sdx tr{display:block;padding:10px 0;border-bottom:1px solid var(--rule)}table.sdx tr.grp{padding:0;border:0;margin-top:10px}table.sdx tr.grp th{display:block;border-radius:6px}table.sdx td,table.sdx td:first-child{display:block;width:auto;min-width:0;padding:3px 0;border:0}table.sdx td[data-l]::before{content:attr(data-l);display:block;font:600 11px/1.3 var(--sans,inherit);color:var(--ink-2)}table.sdx b.mgd{display:inline-block;margin:0 0 0 8px}}
 table.dose td b.on{font:600 10px/1 var(--mono);color:var(--acc);border:1px solid var(--acc-line);border-radius:4px;padding:2px 4px;margin-left:4px;white-space:nowrap}
 .tblwrap{overflow-x:auto}
+.wrap>main{min-width:0}
 .brk{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
 .brk span{font:500 11.5px/1 var(--mono);padding:4px 6px;border-radius:5px;border:1px solid var(--rule);color:var(--ink-3)}
 .brk span.on{border-color:var(--acc);background:var(--acc-wash);color:var(--acc)}
@@ -745,6 +746,7 @@ button:active:not(:disabled){filter:brightness(.93)}
   </div>
   <div class="sp"></div>
   <button type="button" class="btn new" data-new>+ New case</button>
+  <button type="button" class="lng" id="langBtn" aria-label="เปลี่ยนเป็นภาษาไทย">ไทย</button>
   <div class="seg-theme" role="group" aria-label="Theme">
     <button data-theme-set="light">Light</button><button data-theme-set="auto" class="on">Auto</button><button data-theme-set="dark">Dark</button>
   </div>
@@ -1244,6 +1246,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
+  {version:'v1.4.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:['The page no longer scrolls sideways on laptop screens when blocks are open.']},
   {version:'v1.3.2',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.3.1","date":"December 18, 2026","features":["Starting dose by condition: a searchable table of 31 conditions (AIHA, ITP, lupus, vasculitis, PMR, myositis, IgG4-RD, Behçet’s, gout and more) with the oral start, IV pulse, taper and source. Enter a weight to see mg/day with the source’s maximum applied; N/A where the source gives no dose.","Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button, in the header; the source list is folded under Sources and the decision-support note stays visible."],"bugs":["AIHA now follows the 2020 international consensus: taper from day 14–21 with monthly steps, first IV dose for fulminant disease, and steroids marked as not to be used in cold agglutinin disease."]},
  {"version":"v1.1.0","date":"December 16, 2026","features":["Dose thresholds by condition: a table of guideline triggers (physiologic range, HPA-axis suppression, dose bands, osteoporosis care, PJP prophylaxis, vaccine immunosuppression, stress cover) with the threshold for each glucocorticoid; rows the entered dose and duration meet are highlighted.",],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background."]},
@@ -1287,6 +1290,178 @@ if(mq){if(mq.addEventListener)mq.addEventListener('change',paint);else if(mq.add
 paint();
 })();
 </script>
+<style id="lang-btn">.lng{border:1px solid var(--rule-2);border-radius:7px;background:transparent;color:var(--ink-2);padding:4px 10px;min-height:30px;font:600 13px/1 inherit;cursor:pointer}.top>.lng{order:1}@media (max-width:640px){.top>div:first-child{flex-basis:calc(100% - 156px)!important}.top>.lng{min-height:40px;min-width:44px}}@media print{.lng{display:none!important}}</style>
+<script id="app-thai">
+/* Thai for the app's own screens. Static text is swapped from the list below (and swapped back);
+   results and advice are written in both languages in the app script with Q(english, thai).
+   Screens only: advice, references, drug names and copied or printed plans stay English.
+   A new English sentence needs its Thai here or in Q(), or it simply shows in English. */
+(function(){
+"use strict";
+const KEY="rheum-lang", root=document.documentElement;
+const norm=s=>s.replace(/\s+/g," ").trim();
+const T=[
+["The page no longer scrolls sideways on laptop screens when blocks are open.", "หน้านี้ไม่เลื่อนไปด้านข้างบนจอแล็ปท็อปเมื่อเปิดหัวข้อต่างๆ แล้ว"],
+["Guidelines used", "แนวทางที่ใช้"],
+["+ New case", "+ เคสใหม่"],
+["Theme", "ธีม"],
+["Light", "สว่าง"],
+["Auto", "อัตโนมัติ"],
+["Dark", "มืด"],
+["Copy plan as text", "คัดลอกแผนเป็นข้อความ"],
+["Print", "พิมพ์"],
+["Action:", "สิ่งที่ต้องทำ:"],
+["urgent / today", "เร่งด่วน / วันนี้"],
+["avoid / stop", "เลี่ยง / หยุด"],
+["Sources", "แหล่งอ้างอิง"],
+["View", "มุมมอง"],
+["Inputs", "ข้อมูลที่กรอก"],
+["Plan", "แผน"],
+["What's new", "มีอะไรใหม่"],
+["Version history", "ประวัติเวอร์ชัน"],
+["Close", "ปิด"],
+["Weight (kg)", "น้ำหนัก (kg)"],
+["Age (y)", "อายุ (ปี)"],
+["Steroid converter", "แปลงขนาดสเตียรอยด์"],
+["Total daily dose (mg)", "ขนาดรวมต่อวัน (mg)"],
+["Equivalence table", "ตารางเทียบขนาด"],
+["Quick doses", "ขนาดที่ใช้บ่อย"],
+["Course & patient", "ระยะการให้ยาและผู้ป่วย"],
+["Why is the steroid given?", "ให้สเตียรอยด์เพื่ออะไร"],
+["Purpose", "วัตถุประสงค์"],
+["Anti-inflammatory / immunosuppressive", "ต้านการอักเสบ / กดภูมิคุ้มกัน"],
+["Primary AI replacement", "ทดแทนใน primary AI"],
+["Secondary AI replacement", "ทดแทนใน secondary AI"],
+["Duration so far (weeks)", "ได้ยามาแล้ว (สัปดาห์)"],
+["Route", "ทางให้ยา"],
+["Oral / IV / IM", "กิน / IV / IM"],
+["Intra-articular", "ฉีดเข้าข้อ"],
+["Inhaled", "สูดพ่น"],
+["Nasal / topical / eye", "พ่นจมูก / ทา / หยอดตา"],
+["Steroid by another route as well", "ได้สเตียรอยด์ทางอื่นร่วมด้วย"],
+["Previous adrenal crisis", "เคยเกิด adrenal crisis"],
+["Strong CYP3A4 inducer (rifampicin, carbamazepine, phenytoin, phenobarbital…)", "ยากระตุ้น CYP3A4 อย่างแรง (rifampicin, carbamazepine, phenytoin, phenobarbital…)"],
+["Obese", "อ้วน"],
+["Stress & sick day", "ภาวะเครียดและวันป่วย"],
+["Current situation", "สถานการณ์ปัจจุบัน"],
+["None — routine", "ไม่มี — ปกติ"],
+["Minor surgery or procedure under local anaesthesia", "ผ่าตัดเล็กหรือหัตถการใช้ยาชาเฉพาะที่"],
+["Bowel procedure without general anaesthesia", "หัตถการลำไส้โดยไม่ดมยาสลบ"],
+["Labour and vaginal delivery", "เจ็บครรภ์คลอดและคลอดทางช่องคลอด"],
+["Steroid plan", "แผนสเตียรอยด์"],
+["drug & dose", "ยาและขนาด"],
+["Summary:", "สรุป:"],
+["Plan copied", "คัดลอกแผนแล้ว"],
+["Copy failed", "คัดลอกไม่สำเร็จ"],
+["More", "เพิ่มเติม"],
+["Low", "ต่ำ"],
+["Moderate", "ปานกลาง"],
+["High", "สูง"],
+["Age", "อายุ"],
+["Potency", "ความแรงของยา"],
+["Duration", "ระยะเวลา"],
+["Body mass index", "ดัชนีมวลกาย"],
+["Dose level assessment", "ประเมินระดับขนาดยา"],
+["Blood", "เลือด"],
+["See critical bleeding", "ดูหัวข้อเลือดออกวิกฤต"],
+["With an immunosuppressant", "ร่วมกับยากดภูมิ"],
+["See threatened vision", "ดูหัวข้อการมองเห็นถูกคุกคาม"],
+["Physiologic replacement range", "ช่วงขนาดทดแทนตามสรีรวิทยา"],
+["HPA-axis suppression possible", "อาจกด HPA axis"],
+["Low dose", "ขนาดต่ำ"],
+["Dose band", "ช่วงขนาด"],
+["Medium-to-high dose", "ขนาดปานกลางถึงสูง"],
+["Immunosuppressive for vaccines", "ระดับกดภูมิสำหรับวัคซีน"],
+["Dose conversion", "แปลงขนาดยา"],
+["Current dose (", "ขนาดปัจจุบัน ("],
+["Physiologic replacement", "ทดแทนตามสรีรวิทยา"],
+["Adrenal insufficiency", "ต่อมหมวกไตบกพร่อง"],
+["At induction:", "ตอน induction:"],
+["Taper plan", "แผนลดยา"],
+["Physiologic", "ระดับสรีรวิทยา"],
+["Medium to high", "ปานกลางถึงสูง"],
+["High oral", "ยากินขนาดสูง"],
+["Pulse IV", "Pulse ทางหลอดเลือด"],
+["Anti-inflammatory dose reference", "ขนาดอ้างอิงฤทธิ์ต้านการอักเสบ"],
+["Dose level", "ระดับขนาดยา"],
+["Sub-physiologic", "ต่ำกว่าสรีรวิทยา"],
+["Medium–high", "ปานกลาง–สูง"],
+["HPA risk", "ความเสี่ยง HPA"],
+["New", "ใหม่"],
+["Fixed", "แก้ไข"],
+["Collapse all", "ยุบทั้งหมด"],
+["Expand all", "ขยายทั้งหมด"],
+["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
+];
+const H=new Map([]);
+const P=[];
+const MAP=new Map(T.map(x=>[norm(x[0]),x[1]]));
+const ATTRS=["placeholder","title","aria-label"], SKIP="script,style,svg,textarea";
+const EN=new WeakMap(), ENA=new WeakMap(), ENH=new WeakMap(), QEN=new Map();
+let th=false; try{th=localStorage.getItem(KEY)==="th";}catch(e){}
+const find=s=>{const k=norm(s);if(!k)return null;if(MAP.has(k))return MAP.get(k);
+  for(const p of P){const m=k.match(p[0]);if(m)return typeof p[1]==="function"?p[1](m):k.replace(p[0],p[1]);}return null;};
+function text(n){
+  if(!n.parentElement||n.parentElement.closest(SKIP))return;
+  /* a label that starts or sits in an English advice line stays English */
+  const p=n.parentElement, box=/^(B|STRONG|EM|I|SPAN)$/.test(p.tagName)?p.parentElement:p;
+  if(th&&box&&[].some.call(box.childNodes,c=>c!==n&&c!==p&&((c.textContent||"").match(/\b[a-z]{3,}\b/g)||[]).length>=5))return;
+  const was=EN.get(n);
+  if(th){ if(was&&n.nodeValue===was.th)return; const t=find(n.nodeValue); if(t==null)return;
+    const v=n.nodeValue.match(/^\s*/)[0]+t+n.nodeValue.match(/\s*$/)[0]; EN.set(n,{en:n.nodeValue,th:v}); n.nodeValue=v; }
+  else if(was){ if(n.nodeValue===was.th)n.nodeValue=was.en; EN.delete(n); }
+}
+function elem(el){
+  if(el.closest(SKIP))return true;
+  for(const a of ATTRS){ if(!el.hasAttribute(a))continue; const m=ENA.get(el)||{}, v=el.getAttribute(a), was=m[a];
+    if(th){ if(was&&v===was.th)continue; const t=find(v); if(t!=null){m[a]={en:v,th:t};ENA.set(el,m);el.setAttribute(a,t);} }
+    else if(was){ if(v===was.th)el.setAttribute(a,was.en); delete m[a]; } }
+  /* a sentence with bold or italic words inside is swapped whole */
+  const w=ENH.get(el);
+  if(w){ if(el.innerHTML===w.th){ if(!th){el.innerHTML=w.en;ENH.delete(el);} return true; } ENH.delete(el); }
+  if(th&&el.firstElementChild){ const k=norm(el.innerHTML); if(H.has(k)){const en=el.innerHTML;el.innerHTML=H.get(k);ENH.set(el,{en,th:el.innerHTML});return true;} }
+  return false;
+}
+function swap(node){
+  if(node.nodeType===3){text(node);return;}
+  if(node.nodeType!==1||elem(node))return;
+  for(const c of node.childNodes)swap(c);
+}
+/* the English words behind whatever is on screen, for saved fold settings */
+function english(el){
+  if(el.nodeType===3){const w=EN.get(el);return w&&el.nodeValue===w.th?w.en:el.nodeValue;}
+  return [...el.childNodes].map(english).join("");
+}
+function paint(){
+  root.lang=th?"th":"en";
+  const b=document.getElementById("langBtn");
+  if(b){b.textContent=th?"EN":"ไทย";b.setAttribute("aria-label",th?"Switch to English":"เปลี่ยนเป็นภาษาไทย");}
+}
+function apply(){ paint(); if(window.thaiRender)window.thaiRender(); swap(document.body); }
+function set(v){ th=v==="th"; try{localStorage.setItem(KEY,v);}catch(e){} apply(); }
+/* run something with the screen in English (copy and print), then put Thai back */
+let held=false;
+function hold(){ if(!th||held)return; held=true; th=false; apply(); }
+function release(){ if(!held)return; held=false; th=true; apply(); }
+window.Thai={Q:(e,t)=>{if(!th)return e;QEN.set(norm(t.replace(/<[^>]*>/g,"")),norm(e.replace(/<[^>]*>/g,"")));return t;},
+  english:el=>{const s=norm(english(el));return QEN.get(s)||s;},
+  isThai:()=>th, set, hold, release};
+paint(); swap(document.body);
+const b=document.getElementById("langBtn"); if(b)b.addEventListener("click",()=>set(th?"en":"th"));
+new MutationObserver(list=>{ if(!th)return; for(const m of list){
+  if(m.type==="childList"&&H.size&&elem(m.target))continue;
+  if(m.type==="characterData")text(m.target); else if(m.type==="attributes")elem(m.target); else m.addedNodes.forEach(swap); }
+}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+window.addEventListener("beforeprint",hold); window.addEventListener("afterprint",release);
+})();
+
+/* RHEUMA: the suite tells its pages the language; copy and export run with the screen in English */
+window.addEventListener("message",e=>{const v=e.data&&e.data.rheumLang;if(v&&(v==="th")!==window.Thai.isThai())window.Thai.set(v);});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");
+  if(!b||b.id==="langBtn"||!window.Thai.isThai()||!/copy|export|download|print|คัดลอก|ส่งออก|ดาวน์โหลด|พิมพ์/i.test(b.textContent))return;
+  window.Thai.hold();setTimeout(window.Thai.release,0);},true);
+</script>
+<script>if(location.href==="about:srcdoc"){var l=document.getElementById("langBtn");if(l)l.style.display="none";}</script>
 <script id="zfold">
 /* ---------- collapsible blocks ---------- */
 (function(){
@@ -1302,7 +1477,7 @@ paint();
     if(k.parentElement!==b)return null;
     return (k===x||k.children.length<=2)?k:null;   /* heading buried in a content wrapper: leave the block alone */
   }
-  function name(b,h){var t=h.querySelector('h1,h2,h3,h4')||h;return (t.textContent||'').replace(/\s+/g,' ').trim().replace(/^[0-9]+[a-z]?\s+/i,'').slice(0,48);}
+  function name(b,h){var t=h.querySelector('h1,h2,h3,h4')||h;return (window.Thai?window.Thai.english(t):t.textContent||'').replace(/\s+/g,' ').trim().replace(/^[0-9]+[a-z]?\s+/i,'').slice(0,48);}
   function setState(b,closed){
     if(closed)b.setAttribute('data-zf','closed');else b.removeAttribute('data-zf');
     var h=b.querySelector('.zf-head');if(h)h.setAttribute('aria-expanded',String(!closed));

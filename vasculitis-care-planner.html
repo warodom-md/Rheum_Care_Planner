@@ -797,6 +797,7 @@ button:active:not(:disabled){filter:brightness(.93)}
   </div>
   <div class="sp"></div>
   <button type="button" class="btn new" data-new>+ New case</button>
+  <button type="button" class="lng" id="langBtn" aria-label="เปลี่ยนเป็นภาษาไทย">ไทย</button>
   <div class="seg-theme" role="group" aria-label="Theme">
     <button data-theme-set="light">Light</button><button data-theme-set="auto" class="on">Auto</button><button data-theme-set="dark">Dark</button>
   </div>
@@ -1283,6 +1284,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
+  {version:'v1.4.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
   {version:'v1.3.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.3.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.2.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest).","IgA vasculitis in children: SHARE 2019 recommendations — classification, biopsy, kidney work-up and nephrologist / biopsy thresholds (UP:UC, eGFR <80), analgesia and NSAIDs, glucocorticoid indications and doses (prednisolone 1–2 mg/kg/day, methylprednisolone 10–30 mg/kg max 1 g × 3), no prophylactic steroid, and mild / moderate / severe nephritis treatment."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.",]},
@@ -1327,6 +1329,224 @@ if(mq){if(mq.addEventListener)mq.addEventListener('change',paint);else if(mq.add
 paint();
 })();
 </script>
+<style id="lang-btn">.lng{border:1px solid var(--rule-2);border-radius:7px;background:transparent;color:var(--ink-2);padding:4px 10px;min-height:30px;font:600 13px/1 inherit;cursor:pointer}.top>.lng{order:1}@media (max-width:640px){.top>div:first-child{flex-basis:calc(100% - 156px)!important}.top>.lng{min-height:40px;min-width:44px}}@media print{.lng{display:none!important}}</style>
+<script id="app-thai">
+/* Thai for the app's own screens. Static text is swapped from the list below (and swapped back);
+   results and advice are written in both languages in the app script with Q(english, thai).
+   Screens only: advice, references, drug names and copied or printed plans stay English.
+   A new English sentence needs its Thai here or in Q(), or it simply shows in English. */
+(function(){
+"use strict";
+const KEY="rheum-lang", root=document.documentElement;
+const norm=s=>s.replace(/\s+/g," ").trim();
+const T=[
+["Guidelines used", "แนวทางที่ใช้"],
+["+ New case", "+ เคสใหม่"],
+["Theme", "ธีม"],
+["Light", "สว่าง"],
+["Auto", "อัตโนมัติ"],
+["Dark", "มืด"],
+["Clear · new case", "ล้าง · เคสใหม่"],
+["Examples:", "ตัวอย่าง:"],
+["Copy plan as text", "คัดลอกแผนเป็นข้อความ"],
+["Print", "พิมพ์"],
+["Action:", "สิ่งที่ต้องทำ:"],
+["urgent / today", "เร่งด่วน / วันนี้"],
+["avoid / stop", "เลี่ยง / หยุด"],
+["Sources", "แหล่งอ้างอิง"],
+["View", "มุมมอง"],
+["Inputs", "ข้อมูลที่กรอก"],
+["Plan", "แผน"],
+["What's new", "มีอะไรใหม่"],
+["Version history", "ประวัติเวอร์ชัน"],
+["Close", "ปิด"],
+["Reference table", "ตารางอ้างอิง"],
+["Pathogenesis", "พยาธิกำเนิด"],
+["Genetic vs Environmental Factors", "ปัจจัยพันธุกรรมและสิ่งแวดล้อม"],
+["Clinical Symptoms", "อาการทางคลินิก"],
+["Diagnostic Criteria", "เกณฑ์การวินิจฉัย"],
+["Antibodies and Markers", "Antibody และ marker"],
+["Activity and Classification", "Activity และการจำแนก"],
+["Management", "การรักษา"],
+["Safety", "ความปลอดภัย"],
+["Weight (kg)", "น้ำหนัก (kg)"],
+["Age (y)", "อายุ (ปี)"],
+["Current treatment", "การรักษาปัจจุบัน"],
+["Height (cm)", "ส่วนสูง (cm)"],
+["Silica dust", "ฝุ่น silica"],
+["Diagnosis", "การวินิจฉัย"],
+["Clear map", "ล้างแผนภาพ"],
+["Phase", "ระยะของโรค"],
+["New / active", "รายใหม่ / active"],
+["In remission", "โรคสงบ"],
+["Relapse", "กลับเป็นซ้ำ"],
+["Refractory", "ดื้อต่อการรักษา"],
+["GCA · visual loss", "GCA · สูญเสียการมองเห็น"],
+["Organ map", "แผนภาพอวัยวะ"],
+["life / organ-threatening when involved", "คุกคามชีวิต / อวัยวะเมื่อมีอาการ"],
+["Findings & tests", "สิ่งตรวจพบและการตรวจ"],
+["Peak creatinine (µmol/L)", "Creatinine สูงสุด (µmol/L)"],
+["ANCA & other", "ANCA และอื่นๆ"],
+["Negative / unknown", "ลบ / ไม่ทราบ"],
+["Anti-GBM positive", "Anti-GBM บวก"],
+["Biopsy: eosinophil-predominant inflammation", "Biopsy: การอักเสบที่ eosinophil เด่น"],
+["Lung nodules / mass / cavity", "ก้อน / โพรงในปอด"],
+["Lung fibrosis / ILD", "พังผืดปอด / ILD"],
+["Sinus inflammation on imaging", "ไซนัสอักเสบจากภาพถ่าย"],
+["Hearing loss", "การได้ยินลดลง"],
+["Cartilage involvement", "กระดูกอ่อนมีอาการ"],
+["Obstructive airway disease / asthma", "โรคทางเดินหายใจอุดกั้น / หอบหืด"],
+["Heart failure / cardiomyopathy", "หัวใจล้มเหลว / cardiomyopathy"],
+["GCA / PMR features", "ลักษณะของ GCA / PMR"],
+["Positive temporal artery biopsy or halo sign", "Temporal artery biopsy บวกหรือพบ halo sign"],
+["Sudden visual loss / threatened vision", "สูญเสียการมองเห็นฉับพลัน / การมองเห็นถูกคุกคาม"],
+["Shoulder / neck morning stiffness", "ไหล่ / คอฝืดตอนเช้า"],
+["Abnormal temporal artery on exam", "ตรวจพบ temporal artery ผิดปกติ"],
+["FDG-PET activity throughout aorta", "FDG-PET มี activity ตลอด aorta"],
+["Critical vertebral / carotid involvement", "Vertebral / carotid มีรอยโรควิกฤต"],
+["Typical vasculitic rash", "ผื่นหลอดเลือดอักเสบแบบเฉพาะ"],
+["Rapidly progressive GN", "GN ลุกลามเร็ว"],
+["Impaired kidney function / eGFR <50", "การทำงานของไตบกพร่อง / eGFR <50"],
+["Nephrotic-range proteinuria", "Proteinuria ระดับ nephrotic"],
+["Child: eGFR <80", "เด็ก: eGFR <80"],
+["Child: UP:UC >250 mg/mmol ≥4 weeks", "เด็ก: UP:UC >250 mg/mmol ≥4 สัปดาห์"],
+["Severe abdominal pain / rectal bleeding", "ปวดท้องรุนแรง / ถ่ายเป็นเลือด"],
+["Takayasu features (2022 ACR/EULAR)", "ลักษณะของ Takayasu (2022 ACR/EULAR)"],
+["Vasculitis on imaging of aorta / branches (required)", "พบหลอดเลือดอักเสบจากภาพของ aorta / แขนง (จำเป็น)"],
+["Female", "เพศหญิง"],
+["Carotid pulse reduced or tender", "ชีพจร carotid เบาลงหรือกดเจ็บ"],
+["Symmetric paired-artery involvement", "หลอดเลือดคู่มีรอยโรคสมมาตร"],
+["Severe active disease", "โรค active รุนแรง"],
+["Asymptomatic imaging progression, no inflammation", "ภาพถ่ายลุกลามโดยไม่มีอาการ ไม่มีการอักเสบ"],
+["3 or more", "3 หรือมากกว่า"],
+["Week of taper", "สัปดาห์ที่ลดยา"],
+["On rituximab maintenance", "ได้ rituximab maintenance อยู่"],
+["Induced with cyclophosphamide", "Induction ด้วย cyclophosphamide"],
+["Recurrent severe infections", "ติดเชื้อรุนแรงซ้ำๆ"],
+["Vasculitis plan", "แผนดูแล vasculitis"],
+["ANCA vasculitis — genetic", "ANCA vasculitis — พันธุกรรม"],
+["ANCA vasculitis — environmental", "ANCA vasculitis — สิ่งแวดล้อม"],
+["Smoking", "การสูบบุหรี่"],
+["Solvents", "ตัวทำละลาย"],
+["Infection (releases PR3 / MPO via NETs)", "การติดเชื้อ (ปล่อย PR3 / MPO ผ่าน NETs)"],
+["Giant cell arteritis — genetic", "Giant cell arteritis — พันธุกรรม"],
+["Giant cell arteritis — environmental / host", "Giant cell arteritis — สิ่งแวดล้อม / ตัวผู้ป่วย"],
+["Older age: the key factor", "อายุมาก: ปัจจัยสำคัญที่สุด"],
+["Vascular / blood microbiome — possible trigger", "จุลินทรีย์ในหลอดเลือด / เลือด — อาจเป็นตัวกระตุ้น"],
+["PMR (shoulder-girdle stiffness) in ~50% of GCA", "PMR (สะบักไหล่ฝืด) พบ ~50% ของ GCA"],
+["AAV relapse risk higher with PR3-ANCA", "AAV เสี่ยงกลับเป็นซ้ำสูงกว่าเมื่อเป็น PR3-ANCA"],
+["GCA: high-dose glucocorticoid + tocilizumab", "GCA: glucocorticoid ขนาดสูง + tocilizumab"],
+["PAN severe: cyclophosphamide + glucocorticoid", "PAN รุนแรง: cyclophosphamide + glucocorticoid"],
+["PJP prophylaxis with rituximab or cyclophosphamide plus glucocorticoid", "ให้ยาป้องกัน PJP เมื่อได้ rituximab หรือ cyclophosphamide ร่วมกับ glucocorticoid"],
+["GCA with visual symptoms: start glucocorticoid at once", "GCA ที่มีอาการทางตา: เริ่ม glucocorticoid ทันที"],
+["Classification", "การจำแนก"],
+["Summary:", "สรุป:"],
+["Plan copied", "คัดลอกแผนแล้ว"],
+["Copy failed", "คัดลอกไม่สำเร็จ"],
+["More", "เพิ่มเติม"],
+["Treatment", "การรักษา"],
+["Kidney", "ไต"],
+["Nasal polyps", "ริดสีดวงจมูก"],
+["New temporal headache", "ปวดขมับที่เพิ่งเกิด"],
+["Scalp tenderness", "หนังศีรษะกดเจ็บ"],
+["Vascular bruit", "เสียง bruit ที่หลอดเลือด"],
+["Reduced upper-extremity pulse", "ชีพจรแขนเบาลง"],
+["Severity", "ความรุนแรง"],
+["Severe", "รุนแรง"],
+["Brain (CNS vasculitis)", "สมอง (CNS vasculitis)"],
+["Nose / sinuses", "จมูก / ไซนัส"],
+["Subglottis / trachea", "ใต้กล่องเสียง / หลอดลมใหญ่"],
+["R shoulder girdle", "สะบักไหล่ขวา"],
+["L shoulder girdle", "สะบักไหล่ซ้าย"],
+["Alveolar haemorrhage", "เลือดออกในถุงลม"],
+["Heart", "หัวใจ"],
+["R kidney (glomerulonephritis)", "ไตขวา (glomerulonephritis)"],
+["L kidney (glomerulonephritis)", "ไตซ้าย (glomerulonephritis)"],
+["Gut (mesenteric ischaemia)", "ลำไส้ (mesenteric ischaemia)"],
+["Fingers (digital ischaemia)", "นิ้ว (digital ischaemia)"],
+["Joints (arthritis)", "ข้อ (arthritis)"],
+["Echocardiogram at diagnosis", "Echocardiogram ตอนวินิจฉัย"],
+["Assessment", "การประเมิน"],
+["Severity · prognosis", "ความรุนแรง · พยากรณ์โรค"],
+["Non-severe", "ไม่รุนแรง"],
+["Vision", "การมองเห็น"],
+["At risk", "มีความเสี่ยง"],
+["Organs", "อวัยวะ"],
+["New", "ใหม่"],
+["Fixed", "แก้ไข"],
+["Collapse all", "ยุบทั้งหมด"],
+["Expand all", "ขยายทั้งหมด"],
+["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
+];
+const H=new Map([]);
+const P=[];
+const MAP=new Map(T.map(x=>[norm(x[0]),x[1]]));
+const ATTRS=["placeholder","title","aria-label"], SKIP="script,style,svg,textarea";
+const EN=new WeakMap(), ENA=new WeakMap(), ENH=new WeakMap(), QEN=new Map();
+let th=false; try{th=localStorage.getItem(KEY)==="th";}catch(e){}
+const find=s=>{const k=norm(s);if(!k)return null;if(MAP.has(k))return MAP.get(k);
+  for(const p of P){const m=k.match(p[0]);if(m)return typeof p[1]==="function"?p[1](m):k.replace(p[0],p[1]);}return null;};
+function text(n){
+  if(!n.parentElement||n.parentElement.closest(SKIP))return;
+  /* a label that starts or sits in an English advice line stays English */
+  const p=n.parentElement, box=/^(B|STRONG|EM|I|SPAN)$/.test(p.tagName)?p.parentElement:p;
+  if(th&&box&&[].some.call(box.childNodes,c=>c!==n&&c!==p&&((c.textContent||"").match(/\b[a-z]{3,}\b/g)||[]).length>=5))return;
+  const was=EN.get(n);
+  if(th){ if(was&&n.nodeValue===was.th)return; const t=find(n.nodeValue); if(t==null)return;
+    const v=n.nodeValue.match(/^\s*/)[0]+t+n.nodeValue.match(/\s*$/)[0]; EN.set(n,{en:n.nodeValue,th:v}); n.nodeValue=v; }
+  else if(was){ if(n.nodeValue===was.th)n.nodeValue=was.en; EN.delete(n); }
+}
+function elem(el){
+  if(el.closest(SKIP))return true;
+  for(const a of ATTRS){ if(!el.hasAttribute(a))continue; const m=ENA.get(el)||{}, v=el.getAttribute(a), was=m[a];
+    if(th){ if(was&&v===was.th)continue; const t=find(v); if(t!=null){m[a]={en:v,th:t};ENA.set(el,m);el.setAttribute(a,t);} }
+    else if(was){ if(v===was.th)el.setAttribute(a,was.en); delete m[a]; } }
+  /* a sentence with bold or italic words inside is swapped whole */
+  const w=ENH.get(el);
+  if(w){ if(el.innerHTML===w.th){ if(!th){el.innerHTML=w.en;ENH.delete(el);} return true; } ENH.delete(el); }
+  if(th&&el.firstElementChild){ const k=norm(el.innerHTML); if(H.has(k)){const en=el.innerHTML;el.innerHTML=H.get(k);ENH.set(el,{en,th:el.innerHTML});return true;} }
+  return false;
+}
+function swap(node){
+  if(node.nodeType===3){text(node);return;}
+  if(node.nodeType!==1||elem(node))return;
+  for(const c of node.childNodes)swap(c);
+}
+/* the English words behind whatever is on screen, for saved fold settings */
+function english(el){
+  if(el.nodeType===3){const w=EN.get(el);return w&&el.nodeValue===w.th?w.en:el.nodeValue;}
+  return [...el.childNodes].map(english).join("");
+}
+function paint(){
+  root.lang=th?"th":"en";
+  const b=document.getElementById("langBtn");
+  if(b){b.textContent=th?"EN":"ไทย";b.setAttribute("aria-label",th?"Switch to English":"เปลี่ยนเป็นภาษาไทย");}
+}
+function apply(){ paint(); if(window.thaiRender)window.thaiRender(); swap(document.body); }
+function set(v){ th=v==="th"; try{localStorage.setItem(KEY,v);}catch(e){} apply(); }
+/* run something with the screen in English (copy and print), then put Thai back */
+let held=false;
+function hold(){ if(!th||held)return; held=true; th=false; apply(); }
+function release(){ if(!held)return; held=false; th=true; apply(); }
+window.Thai={Q:(e,t)=>{if(!th)return e;QEN.set(norm(t.replace(/<[^>]*>/g,"")),norm(e.replace(/<[^>]*>/g,"")));return t;},
+  english:el=>{const s=norm(english(el));return QEN.get(s)||s;},
+  isThai:()=>th, set, hold, release};
+paint(); swap(document.body);
+const b=document.getElementById("langBtn"); if(b)b.addEventListener("click",()=>set(th?"en":"th"));
+new MutationObserver(list=>{ if(!th)return; for(const m of list){
+  if(m.type==="childList"&&H.size&&elem(m.target))continue;
+  if(m.type==="characterData")text(m.target); else if(m.type==="attributes")elem(m.target); else m.addedNodes.forEach(swap); }
+}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+window.addEventListener("beforeprint",hold); window.addEventListener("afterprint",release);
+})();
+
+/* RHEUMA: the suite tells its pages the language; copy and export run with the screen in English */
+window.addEventListener("message",e=>{const v=e.data&&e.data.rheumLang;if(v&&(v==="th")!==window.Thai.isThai())window.Thai.set(v);});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");
+  if(!b||b.id==="langBtn"||!window.Thai.isThai()||!/copy|export|download|print|คัดลอก|ส่งออก|ดาวน์โหลด|พิมพ์/i.test(b.textContent))return;
+  window.Thai.hold();setTimeout(window.Thai.release,0);},true);
+</script>
+<script>if(location.href==="about:srcdoc"){var l=document.getElementById("langBtn");if(l)l.style.display="none";}</script>
 <script id="zfold">
 /* ---------- collapsible blocks ---------- */
 (function(){
@@ -1342,7 +1562,7 @@ paint();
     if(k.parentElement!==b)return null;
     return (k===x||k.children.length<=2)?k:null;   /* heading buried in a content wrapper: leave the block alone */
   }
-  function name(b,h){var t=h.querySelector('h1,h2,h3,h4')||h;return (t.textContent||'').replace(/\s+/g,' ').trim().replace(/^[0-9]+[a-z]?\s+/i,'').slice(0,48);}
+  function name(b,h){var t=h.querySelector('h1,h2,h3,h4')||h;return (window.Thai?window.Thai.english(t):t.textContent||'').replace(/\s+/g,' ').trim().replace(/^[0-9]+[a-z]?\s+/i,'').slice(0,48);}
   function setState(b,closed){
     if(closed)b.setAttribute('data-zf','closed');else b.removeAttribute('data-zf');
     var h=b.querySelector('.zf-head');if(h)h.setAttribute('aria-expanded',String(!closed));

@@ -774,6 +774,7 @@ button:active:not(:disabled){filter:brightness(.93)}
   </div>
   <div class="sp"></div>
   <button type="button" class="btn new" data-new>+ New case</button>
+  <button type="button" class="lng" id="langBtn" aria-label="เปลี่ยนเป็นภาษาไทย">ไทย</button>
   <div class="seg-theme" role="group" aria-label="Theme">
     <button data-theme-set="light">Light</button><button data-theme-set="auto" class="on">Auto</button><button data-theme-set="dark">Dark</button>
   </div>
@@ -1611,6 +1612,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
+  {version:'v1.4.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
   {version:'v1.3.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.3.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.2.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest)."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.",]},
@@ -1672,6 +1674,265 @@ if(mq){if(mq.addEventListener)mq.addEventListener('change',paint);else if(mq.add
 paint();
 })();
 </script>
+<style id="lang-btn">.lng{border:1px solid var(--rule-2);border-radius:7px;background:transparent;color:var(--ink-2);padding:4px 10px;min-height:30px;font:600 13px/1 inherit;cursor:pointer}.top>.lng{order:1}@media (max-width:640px){.top>div:first-child{flex-basis:calc(100% - 156px)!important}.top>.lng{min-height:40px;min-width:44px}}@media print{.lng{display:none!important}}</style>
+<script id="app-thai">
+/* Thai for the app's own screens. Static text is swapped from the list below (and swapped back);
+   results and advice are written in both languages in the app script with Q(english, thai).
+   Screens only: advice, references, drug names and copied or printed plans stay English.
+   A new English sentence needs its Thai here or in Q(), or it simply shows in English. */
+(function(){
+"use strict";
+const KEY="rheum-lang", root=document.documentElement;
+const norm=s=>s.replace(/\s+/g," ").trim();
+const T=[
+["Guidelines used", "แนวทางที่ใช้"],
+["+ New case", "+ เคสใหม่"],
+["Theme", "ธีม"],
+["Light", "สว่าง"],
+["Auto", "อัตโนมัติ"],
+["Dark", "มืด"],
+["Clear · new case", "ล้าง · เคสใหม่"],
+["Examples:", "ตัวอย่าง:"],
+["Copy plan as text", "คัดลอกแผนเป็นข้อความ"],
+["Print", "พิมพ์"],
+["Action:", "สิ่งที่ต้องทำ:"],
+["urgent / today", "เร่งด่วน / วันนี้"],
+["avoid / stop", "เลี่ยง / หยุด"],
+["Sources", "แหล่งอ้างอิง"],
+["View", "มุมมอง"],
+["Inputs", "ข้อมูลที่กรอก"],
+["Plan", "แผน"],
+["What's new", "มีอะไรใหม่"],
+["Version history", "ประวัติเวอร์ชัน"],
+["Close", "ปิด"],
+["Reference table", "ตารางอ้างอิง"],
+["Pathogenesis", "พยาธิกำเนิด"],
+["Genetic vs Environmental Factors", "ปัจจัยพันธุกรรมและสิ่งแวดล้อม"],
+["Clinical Symptoms", "อาการทางคลินิก"],
+["Diagnostic Criteria", "เกณฑ์การวินิจฉัย"],
+["Antibodies and Markers", "Antibody และ marker"],
+["Activity and Classification", "Activity และการจำแนก"],
+["Management", "การรักษา"],
+["Safety", "ความปลอดภัย"],
+["Genetic — strongest first", "พันธุกรรม — เรียงจากแรงสุด"],
+["Weight (kg)", "น้ำหนัก (kg)"],
+["Environmental — strongest first", "สิ่งแวดล้อม — เรียงจากแรงสุด"],
+["History", "ประวัติ"],
+["Auto-fill from history", "กรอกอัตโนมัติจากประวัติ"],
+["Age (y)", "อายุ (ปี)"],
+["Sex", "เพศ"],
+["Current treatment", "การรักษาปัจจุบัน"],
+["ACR/EULAR 2016 response criteria", "เกณฑ์การตอบสนอง ACR/EULAR 2016"],
+["IMACS 2023 cancer screening", "การคัดกรองมะเร็ง IMACS 2023"],
+["Taper · relapse", "ลดยา · กลับเป็นซ้ำ"],
+["Muscle strength — MMT-8", "กำลังกล้ามเนื้อ — MMT-8"],
+["Reset to 10", "ตั้งกลับเป็น 10"],
+["Grade to paint", "เกรดที่จะระบาย"],
+["Tap: −1", "แตะ: −1"],
+["extra (not in MMT-8)", "เพิ่มเติม (ไม่อยู่ใน MMT-8)"],
+["Weakness pattern", "รูปแบบการอ่อนแรง"],
+["Subacute onset (weeks–months)", "เริ่มกึ่งเฉียบพลัน (สัปดาห์–เดือน)"],
+["Slow progression >12 months", "ดำเนินช้า >12 เดือน"],
+["Asymmetric weakness", "อ่อนแรงไม่สมมาตร"],
+["Myalgia", "ปวดกล้ามเนื้อ"],
+["Falls / can't rise from chair", "หกล้ม / ลุกจากเก้าอี้ไม่ได้"],
+["Skin & extramuscular", "ผิวหนังและนอกกล้ามเนื้อ"],
+["Skin", "ผิวหนัง"],
+["Periungual erythema / nailfold changes", "เล็บ: ผื่นแดงรอบเล็บ / nailfold เปลี่ยน"],
+["Skin ulcers / palmar papules", "แผลที่ผิวหนัง / papule ที่ฝ่ามือ"],
+["Calcinosis", "หินปูนใต้ผิวหนัง"],
+["Pruritus", "คัน"],
+["Lung, swallow & heart", "ปอด การกลืน และหัวใจ"],
+["ILD on HRCT", "พบ ILD บน HRCT"],
+["Rapidly progressive ILD (weeks)", "ILD ลุกลามเร็ว (สัปดาห์)"],
+["Exertional dyspnoea", "เหนื่อยเมื่อออกแรง"],
+["Dysphagia", "กลืนลำบาก"],
+["Aspiration / nasal regurgitation", "สำลัก / ย้อนขึ้นจมูก"],
+["Dysphonia", "เสียงแหบ"],
+["Respiratory muscle weakness / hypercapnia", "กล้ามเนื้อหายใจอ่อนแรง / hypercapnia"],
+["Cardiac (troponin / arrhythmia / myocarditis)", "หัวใจ (troponin / arrhythmia / myocarditis)"],
+["SpO₂ rest (%)", "SpO₂ ขณะพัก (%)"],
+["Other", "อื่นๆ"],
+["Arthritis", "ข้ออักเสบ"],
+["Weight loss / B symptoms", "น้ำหนักลด / B symptoms"],
+["Statin exposure (current/past)", "เคยได้ statin (ปัจจุบัน/อดีต)"],
+["Known / suspected cancer", "มีหรือสงสัยมะเร็ง"],
+["SE / E Asian (NPC risk)", "คนเอเชียตะวันออก / ตะวันออกเฉียงใต้ (เสี่ยง NPC)"],
+["Labs, biopsy & antibodies", "ผลแล็บ biopsy และ antibody"],
+["Muscle work-up", "การตรวจกล้ามเนื้อ"],
+["EMG myopathic", "EMG แบบ myopathic"],
+["MRI muscle oedema", "MRI กล้ามเนื้อบวมน้ำ"],
+["Biopsy: endomysial infiltrate", "Biopsy: เซลล์อักเสบใน endomysium"],
+["Biopsy: necrosis-predominant", "Biopsy: เนื้อตายเป็นหลัก"],
+["Height (cm)", "ส่วนสูง (cm)"],
+["Glucose / HbA1c raised", "Glucose / HbA1c สูง"],
+["no / unknown", "ไม่มี / ไม่ทราบ"],
+["yes (diabetes)", "มี (เบาหวาน)"],
+["TPMT activity", "การทำงานของ TPMT"],
+["low / absent", "ต่ำ / ไม่มี"],
+["Reproductive", "การเจริญพันธุ์"],
+["not pregnant / planning", "ไม่ตั้งครรภ์ / ไม่ได้วางแผน"],
+["planning pregnancy", "วางแผนตั้งครรภ์"],
+["Latent TB", "วัณโรคแฝง"],
+["Strongyloides risk (endemic)", "เสี่ยง Strongyloides (พื้นที่ชุกชุม)"],
+["Active serious infection", "กำลังติดเชื้อรุนแรง"],
+["IgA deficiency", "ขาด IgA"],
+["Prior VTE / thrombosis risk", "เคยเป็น VTE / เสี่ยงลิ่มเลือด"],
+["On allopurinol / febuxostat", "ใช้ allopurinol / febuxostat อยู่"],
+["On azole / macrolide / diltiazem", "ใช้ azole / macrolide / diltiazem อยู่"],
+["Physician global (0–10)", "แพทย์ประเมินภาพรวม (0–10)"],
+["Patient global (0–10)", "ผู้ป่วยประเมินภาพรวม (0–10)"],
+["Extramuscular global (0–10)", "ประเมินนอกกล้ามเนื้อ (0–10)"],
+["Baseline values (for Total Improvement Score)", "ค่าเริ่มต้น (สำหรับ Total Improvement Score)"],
+["MMT-8 baseline (/80)", "MMT-8 เริ่มต้น (/80)"],
+["CK baseline", "CK เริ่มต้น"],
+["PhGA baseline", "PhGA เริ่มต้น"],
+["PtGA baseline", "PtGA เริ่มต้น"],
+["HAQ baseline", "HAQ เริ่มต้น"],
+["EMGA baseline", "EMGA เริ่มต้น"],
+["Weeks since GC start", "สัปดาห์ตั้งแต่เริ่ม GC"],
+["Methotrexate (mg/wk)", "Methotrexate (mg/สัปดาห์)"],
+["Azathioprine (mg/day)", "Azathioprine (mg/วัน)"],
+["Mycophenolate (g/day)", "Mycophenolate (g/วัน)"],
+["Tacrolimus (mg/day)", "Tacrolimus (mg/วัน)"],
+["Tacrolimus trough (ng/mL)", "ระดับ Tacrolimus trough (ng/mL)"],
+["HCQ (mg/day)", "HCQ (mg/วัน)"],
+["Months on steroid-sparing", "จำนวนเดือนที่ใช้ยาลดสเตียรอยด์"],
+["IVIG monthly", "IVIG รายเดือน"],
+["IV methylprednisolone pulse given", "ได้ IV methylprednisolone pulse แล้ว"],
+["Relapse during taper", "กลับเป็นซ้ำขณะลดยา"],
+["Steroid toxicity (DM, myopathy, fracture)", "พิษจากสเตียรอยด์ (DM, myopathy, กระดูกหัก)"],
+["On PJP prophylaxis", "ได้ยาป้องกัน PJP อยู่"],
+["Myositis management plan", "แผนดูแล myositis"],
+["muscles & labs", "กล้ามเนื้อและผลแล็บ"],
+["DM: humoral and non-immune mediators damage muscle", "DM: กลไกภูมิคุ้มกันและอื่นๆ ทำลายกล้ามเนื้อ"],
+["HLA-B7 in Asian patients", "HLA-B7 ในผู้ป่วยเอเชีย"],
+["Statins: trigger of anti-HMGCR necrotising myopathy", "Statins: ตัวกระตุ้น anti-HMGCR necrotising myopathy"],
+["UV light: linked to dermatomyositis onset and severity", "แสง UV: สัมพันธ์กับการเริ่มและความรุนแรงของ dermatomyositis"],
+["Viruses, e.g. HTLV-1", "ไวรัส เช่น HTLV-1"],
+["DM skin: Gottron papules / sign, heliotrope rash", "ผิวหนังใน DM: Gottron papules / sign, heliotrope rash"],
+["Extramuscular: interstitial lung disease, vessels", "นอกกล้ามเนื้อ: โรคปอด interstitial หลอดเลือด"],
+["Raised CK", "CK สูง"],
+["Cancer in about 8% of DM", "พบมะเร็งประมาณ 8% ใน DM"],
+["Anti-Jo-1: the only antibody in the 2017 criteria", "Anti-Jo-1: antibody ตัวเดียวในเกณฑ์ปี 2017"],
+["Strength: MMT-8 (this guide)", "กำลังกล้ามเนื้อ: MMT-8 (คู่มือนี้)"],
+["Lung screening for ILD (see Lung block)", "คัดกรอง ILD ที่ปอด (ดูส่วนปอด)"],
+["Summary:", "สรุป:"],
+["Plan copied", "คัดลอกแผนแล้ว"],
+["Copy failed", "คัดลอกไม่สำเร็จ"],
+["More", "เพิ่มเติม"],
+["None", "ไม่มี"],
+["Start", "เริ่ม"],
+["Continue", "ให้ต่อ"],
+["Dose adjustment", "ปรับขนาดยา"],
+["History:", "ประวัติ:"],
+["Undo", "เลิกทำ"],
+["Previous case restored", "คืนค่าเคสก่อนหน้าแล้ว"],
+["Fever", "ไข้"],
+["Neck flexors", "กล้ามเนื้องอคอ"],
+["Neck extensors", "กล้ามเนื้อเหยียดคอ"],
+["Physician global", "แพทย์ประเมินภาพรวม"],
+["Patient global", "ผู้ป่วยประเมินภาพรวม"],
+["Muscle enzyme (CK)", "เอนไซม์กล้ามเนื้อ (CK)"],
+["Extramuscular global", "ประเมินนอกกล้ามเนื้อ"],
+["Reduce to", "ลดเป็น"],
+["Glucose control", "คุมน้ำตาล"],
+["Hold", "พักยา"],
+["Reduce to ≤", "ลดเป็น ≤"],
+["(adjusted body weight)", "(น้ำหนักตัวปรับแล้ว)"],
+["Defer", "เลื่อนไปก่อน"],
+["PJP prophylaxis", "ป้องกัน PJP"],
+["Strongyloides hyperinfection prevention", "ป้องกัน Strongyloides hyperinfection"],
+["Bone protection", "ป้องกันกระดูกพรุน"],
+["Subtype", "ชนิดย่อย"],
+["Cancer risk", "ความเสี่ยงมะเร็ง"],
+["Rapidly progressive ILD", "ILD ที่ลุกลามเร็ว"],
+["Respiratory muscle weakness", "กล้ามเนื้อหายใจอ่อนแรง"],
+["Cardiac involvement", "หัวใจมีอาการ"],
+["Very high CK", "CK สูงมาก"],
+["Pattern:", "รูปแบบ:"],
+["Treatment plan", "แผนการรักษา"],
+["Lung", "ปอด"],
+["Cancer screening", "คัดกรองมะเร็ง"],
+["(max 80)", "(สูงสุด 80)"],
+["Asian", "เชื้อสายเอเชีย"],
+["MRI oedema", "MRI บวมน้ำ"],
+["Weak:", "อ่อนแรง:"],
+["New", "ใหม่"],
+["Fixed", "แก้ไข"],
+["Collapse all", "ยุบทั้งหมด"],
+["Expand all", "ขยายทั้งหมด"],
+["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
+];
+const H=new Map([]);
+const P=[];
+const MAP=new Map(T.map(x=>[norm(x[0]),x[1]]));
+const ATTRS=["placeholder","title","aria-label"], SKIP="script,style,svg,textarea";
+const EN=new WeakMap(), ENA=new WeakMap(), ENH=new WeakMap(), QEN=new Map();
+let th=false; try{th=localStorage.getItem(KEY)==="th";}catch(e){}
+const find=s=>{const k=norm(s);if(!k)return null;if(MAP.has(k))return MAP.get(k);
+  for(const p of P){const m=k.match(p[0]);if(m)return typeof p[1]==="function"?p[1](m):k.replace(p[0],p[1]);}return null;};
+function text(n){
+  if(!n.parentElement||n.parentElement.closest(SKIP))return;
+  /* a label that starts or sits in an English advice line stays English */
+  const p=n.parentElement, box=/^(B|STRONG|EM|I|SPAN)$/.test(p.tagName)?p.parentElement:p;
+  if(th&&box&&[].some.call(box.childNodes,c=>c!==n&&c!==p&&((c.textContent||"").match(/\b[a-z]{3,}\b/g)||[]).length>=5))return;
+  const was=EN.get(n);
+  if(th){ if(was&&n.nodeValue===was.th)return; const t=find(n.nodeValue); if(t==null)return;
+    const v=n.nodeValue.match(/^\s*/)[0]+t+n.nodeValue.match(/\s*$/)[0]; EN.set(n,{en:n.nodeValue,th:v}); n.nodeValue=v; }
+  else if(was){ if(n.nodeValue===was.th)n.nodeValue=was.en; EN.delete(n); }
+}
+function elem(el){
+  if(el.closest(SKIP))return true;
+  for(const a of ATTRS){ if(!el.hasAttribute(a))continue; const m=ENA.get(el)||{}, v=el.getAttribute(a), was=m[a];
+    if(th){ if(was&&v===was.th)continue; const t=find(v); if(t!=null){m[a]={en:v,th:t};ENA.set(el,m);el.setAttribute(a,t);} }
+    else if(was){ if(v===was.th)el.setAttribute(a,was.en); delete m[a]; } }
+  /* a sentence with bold or italic words inside is swapped whole */
+  const w=ENH.get(el);
+  if(w){ if(el.innerHTML===w.th){ if(!th){el.innerHTML=w.en;ENH.delete(el);} return true; } ENH.delete(el); }
+  if(th&&el.firstElementChild){ const k=norm(el.innerHTML); if(H.has(k)){const en=el.innerHTML;el.innerHTML=H.get(k);ENH.set(el,{en,th:el.innerHTML});return true;} }
+  return false;
+}
+function swap(node){
+  if(node.nodeType===3){text(node);return;}
+  if(node.nodeType!==1||elem(node))return;
+  for(const c of node.childNodes)swap(c);
+}
+/* the English words behind whatever is on screen, for saved fold settings */
+function english(el){
+  if(el.nodeType===3){const w=EN.get(el);return w&&el.nodeValue===w.th?w.en:el.nodeValue;}
+  return [...el.childNodes].map(english).join("");
+}
+function paint(){
+  root.lang=th?"th":"en";
+  const b=document.getElementById("langBtn");
+  if(b){b.textContent=th?"EN":"ไทย";b.setAttribute("aria-label",th?"Switch to English":"เปลี่ยนเป็นภาษาไทย");}
+}
+function apply(){ paint(); if(window.thaiRender)window.thaiRender(); swap(document.body); }
+function set(v){ th=v==="th"; try{localStorage.setItem(KEY,v);}catch(e){} apply(); }
+/* run something with the screen in English (copy and print), then put Thai back */
+let held=false;
+function hold(){ if(!th||held)return; held=true; th=false; apply(); }
+function release(){ if(!held)return; held=false; th=true; apply(); }
+window.Thai={Q:(e,t)=>{if(!th)return e;QEN.set(norm(t.replace(/<[^>]*>/g,"")),norm(e.replace(/<[^>]*>/g,"")));return t;},
+  english:el=>{const s=norm(english(el));return QEN.get(s)||s;},
+  isThai:()=>th, set, hold, release};
+paint(); swap(document.body);
+const b=document.getElementById("langBtn"); if(b)b.addEventListener("click",()=>set(th?"en":"th"));
+new MutationObserver(list=>{ if(!th)return; for(const m of list){
+  if(m.type==="childList"&&H.size&&elem(m.target))continue;
+  if(m.type==="characterData")text(m.target); else if(m.type==="attributes")elem(m.target); else m.addedNodes.forEach(swap); }
+}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+window.addEventListener("beforeprint",hold); window.addEventListener("afterprint",release);
+})();
+
+/* RHEUMA: the suite tells its pages the language; copy and export run with the screen in English */
+window.addEventListener("message",e=>{const v=e.data&&e.data.rheumLang;if(v&&(v==="th")!==window.Thai.isThai())window.Thai.set(v);});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");
+  if(!b||b.id==="langBtn"||!window.Thai.isThai()||!/copy|export|download|print|คัดลอก|ส่งออก|ดาวน์โหลด|พิมพ์/i.test(b.textContent))return;
+  window.Thai.hold();setTimeout(window.Thai.release,0);},true);
+</script>
+<script>if(location.href==="about:srcdoc"){var l=document.getElementById("langBtn");if(l)l.style.display="none";}</script>
 <script id="zfold">
 /* ---------- collapsible blocks ---------- */
 (function(){
@@ -1687,7 +1948,7 @@ paint();
     if(k.parentElement!==b)return null;
     return (k===x||k.children.length<=2)?k:null;   /* heading buried in a content wrapper: leave the block alone */
   }
-  function name(b,h){var t=h.querySelector('h1,h2,h3,h4')||h;return (t.textContent||'').replace(/\s+/g,' ').trim().replace(/^[0-9]+[a-z]?\s+/i,'').slice(0,48);}
+  function name(b,h){var t=h.querySelector('h1,h2,h3,h4')||h;return (window.Thai?window.Thai.english(t):t.textContent||'').replace(/\s+/g,' ').trim().replace(/^[0-9]+[a-z]?\s+/i,'').slice(0,48);}
   function setState(b,closed){
     if(closed)b.setAttribute('data-zf','closed');else b.removeAttribute('data-zf');
     var h=b.querySelector('.zf-head');if(h)h.setAttribute('aria-expanded',String(!closed));

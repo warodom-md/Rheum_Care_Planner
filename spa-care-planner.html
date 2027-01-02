@@ -796,6 +796,7 @@ button:active:not(:disabled){filter:brightness(.93)}
   </div>
   <div class="sp"></div>
   <button type="button" class="btn new" data-new>+ New case</button>
+  <button type="button" class="lng" id="langBtn" aria-label="เปลี่ยนเป็นภาษาไทย">ไทย</button>
   <div class="seg-theme" role="group" aria-label="Theme">
     <button data-theme-set="light">Light</button><button data-theme-set="auto" class="on">Auto</button><button data-theme-set="dark">Dark</button>
   </div>
@@ -1580,6 +1581,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
+  {version:'v1.3.0',date:'January 1, 2027',features:['Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.'],bugs:[]},
   {version:'v1.2.1',date:'December 24, 2026',features:['The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.'],bugs:[]},
  {"version":"v1.2.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.1.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest)."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.",]},
@@ -1623,6 +1625,253 @@ if(mq){if(mq.addEventListener)mq.addEventListener('change',paint);else if(mq.add
 paint();
 })();
 </script>
+<style id="lang-btn">.lng{border:1px solid var(--rule-2);border-radius:7px;background:transparent;color:var(--ink-2);padding:4px 10px;min-height:30px;font:600 13px/1 inherit;cursor:pointer}.top>.lng{order:1}@media (max-width:640px){.top>div:first-child{flex-basis:calc(100% - 156px)!important}.top>.lng{min-height:40px;min-width:44px}}@media print{.lng{display:none!important}}</style>
+<script id="app-thai">
+/* Thai for the app's own screens. Static text is swapped from the list below (and swapped back);
+   results and advice are written in both languages in the app script with Q(english, thai).
+   Screens only: advice, references, drug names and copied or printed plans stay English.
+   A new English sentence needs its Thai here or in Q(), or it simply shows in English. */
+(function(){
+"use strict";
+const KEY="rheum-lang", root=document.documentElement;
+const norm=s=>s.replace(/\s+/g," ").trim();
+const T=[
+["Guidelines used", "แนวทางที่ใช้"],
+["+ New case", "+ เคสใหม่"],
+["Theme", "ธีม"],
+["Light", "สว่าง"],
+["Auto", "อัตโนมัติ"],
+["Dark", "มืด"],
+["Clear · new case", "ล้าง · เคสใหม่"],
+["Examples:", "ตัวอย่าง:"],
+["Copy plan as text", "คัดลอกแผนเป็นข้อความ"],
+["Print", "พิมพ์"],
+["Action:", "สิ่งที่ต้องทำ:"],
+["urgent / today", "เร่งด่วน / วันนี้"],
+["avoid / stop", "เลี่ยง / หยุด"],
+["Sources", "แหล่งอ้างอิง"],
+["View", "มุมมอง"],
+["Inputs", "ข้อมูลที่กรอก"],
+["Plan", "แผน"],
+["What's new", "มีอะไรใหม่"],
+["Version history", "ประวัติเวอร์ชัน"],
+["Close", "ปิด"],
+["Reference table", "ตารางอ้างอิง"],
+["Pathogenesis", "พยาธิกำเนิด"],
+["Genetic vs Environmental Factors", "ปัจจัยพันธุกรรมและสิ่งแวดล้อม"],
+["Clinical Symptoms", "อาการทางคลินิก"],
+["Diagnostic Criteria", "เกณฑ์การวินิจฉัย"],
+["Antibodies and Markers", "Antibody และ marker"],
+["Activity and Classification", "Activity และการจำแนก"],
+["Management", "การรักษา"],
+["Safety", "ความปลอดภัย"],
+["Weight (kg)", "น้ำหนัก (kg)"],
+["History", "ประวัติ"],
+["Auto-fill from history", "กรอกอัตโนมัติจากประวัติ"],
+["Erase", "ลบ"],
+["Age (y)", "อายุ (ปี)"],
+["Sex", "เพศ"],
+["Heart failure", "หัวใจล้มเหลว"],
+["Arthritis", "ข้ออักเสบ"],
+["Reproductive", "การเจริญพันธุ์"],
+["not pregnant / planning", "ไม่ตั้งครรภ์ / ไม่ได้วางแผน"],
+["planning pregnancy", "วางแผนตั้งครรภ์"],
+["Latent TB", "วัณโรคแฝง"],
+["Active serious infection", "กำลังติดเชื้อรุนแรง"],
+["Patient global (0–10)", "ผู้ป่วยประเมินภาพรวม (0–10)"],
+["Tender", "กดเจ็บ"],
+["Swollen", "บวม"],
+["tender + swollen", "กดเจ็บ + บวม"],
+["ASCVD or high CV risk", "ASCVD หรือเสี่ยง CV สูง"],
+["Diagnosis", "การวินิจฉัย"],
+["axSpA · start biologic", "axSpA · เริ่ม biologic"],
+["Latent TB + HBV", "วัณโรคแฝง + HBV"],
+["PsA · skin + dactylitis", "PsA · ผิวหนัง + dactylitis"],
+["Remission · taper", "โรคสงบ · ลดยา"],
+["Uveitis · pregnancy plan", "Uveitis · วางแผนตั้งครรภ์"],
+["TNFi failure · JAKi risk", "TNFi ไม่ได้ผล · ความเสี่ยง JAKi"],
+["Spondyloarthritis map", "แผนภาพ spondyloarthritis"],
+["Clear map", "ล้างแผนภาพ"],
+["Tap action on joints", "การแตะที่ข้อ"],
+["Joints: cycle", "ข้อ: วนตัวเลือก"],
+["Dactylitic digits (n)", "จำนวนนิ้ว dactylitis"],
+["PASI (if known)", "PASI (ถ้าทราบ)"],
+["Diagnosis & features", "การวินิจฉัยและลักษณะ"],
+["Main diagnosis", "การวินิจฉัยหลัก"],
+["Back pain ≥3 months, onset before 45 y", "ปวดหลัง ≥3 เดือน เริ่มก่อนอายุ 45 ปี"],
+["Sacroiliitis on X-ray (mNY)", "Sacroiliitis จาก X-ray (mNY)"],
+["Active sacroiliitis on MRI", "Sacroiliitis ระยะ active จาก MRI"],
+["SpA features (ASAS)", "ลักษณะของ SpA (ASAS)"],
+["Heel enthesitis", "ส้นเท้าอักเสบ (enthesitis)"],
+["Inflammatory joint, spine or entheseal disease (entry)", "ข้อ กระดูกสันหลัง หรือ enthesis อักเสบ (เกณฑ์เข้า)"],
+["History of psoriasis", "ประวัติ psoriasis"],
+["Family history of psoriasis", "ครอบครัวมีประวัติ psoriasis"],
+["RF negative", "RF ลบ"],
+["Dactylitis (current or history)", "Dactylitis (ปัจจุบันหรือเคยเป็น)"],
+["Juxta-articular new bone on X-ray", "กระดูกงอกใหม่ชิดข้อจาก X-ray"],
+["Extra-musculoskeletal now", "อาการนอกกระดูกกล้ามเนื้อ ตอนนี้"],
+["Active / recurrent uveitis", "Uveitis กำลังกำเริบ / เป็นซ้ำ"],
+["Active IBD", "IBD กำลังกำเริบ"],
+["Clinically relevant psoriasis", "Psoriasis ที่มีนัยสำคัญ"],
+["PsA poor prognosis (damage, high CRP, dactylitis, nails)", "PsA พยากรณ์ไม่ดี (ข้อถูกทำลาย CRP สูง dactylitis เล็บ)"],
+["Activity scores", "คะแนน activity"],
+["BASDAI (0–10 each, last week)", "BASDAI (ข้อละ 0–10 ในสัปดาห์ที่ผ่านมา)"],
+["Q2 neck/back/hip pain", "Q2 ปวดคอ/หลัง/สะโพก"],
+["Q3 other joint pain/swelling", "Q3 ปวด/บวมข้ออื่น"],
+["Q4 tender-area discomfort", "Q4 ไม่สบายบริเวณกดเจ็บ"],
+["Q5 morning stiffness severity", "Q5 ความรุนแรงของข้อฝืดตอนเช้า"],
+["Q6 morning stiffness duration", "Q6 ระยะเวลาข้อฝืดตอนเช้า"],
+["Previous ASDAS", "ASDAS ครั้งก่อน"],
+["Previous BASDAI", "BASDAI ครั้งก่อน"],
+["Patient & safety", "ผู้ป่วยและความปลอดภัย"],
+["Tuberculosis", "วัณโรค"],
+["screened negative / unknown", "คัดกรองแล้วลบ / ไม่ทราบ"],
+["latent TB (IGRA/TST +)", "วัณโรคแฝง (IGRA/TST +)"],
+["previous TB", "เคยเป็นวัณโรค"],
+["Hepatitis B", "ไวรัสตับอักเสบบี"],
+["negative / unknown", "ลบ / ไม่ทราบ"],
+["HBsAg + (chronic)", "HBsAg + (เรื้อรัง)"],
+["Liver (Child-Pugh)", "ตับ (Child-Pugh)"],
+["Malignancy (current / past)", "มะเร็ง (ปัจจุบัน / อดีต)"],
+["Prior VTE", "เคยเป็น VTE"],
+["Current / past smoker", "สูบบุหรี่อยู่ / เคยสูบ"],
+["Demyelinating disease", "โรคปลอกประสาทเสื่อม"],
+["Treatment so far", "การรักษาที่ผ่านมา"],
+["NSAID weeks at tolerated dose", "จำนวนสัปดาห์ที่ได้ NSAID ในขนาดที่ทนได้"],
+["NSAIDs tried (n)", "จำนวน NSAID ที่เคยลอง"],
+["csDMARD months at standard dose", "จำนวนเดือนที่ได้ csDMARD ขนาดมาตรฐาน"],
+["Current b/tsDMARD", "b/tsDMARD ปัจจุบัน"],
+["Months on it", "ใช้มากี่เดือน"],
+["Months in sustained remission", "โรคสงบต่อเนื่องกี่เดือน"],
+["NSAID contraindicated / not tolerated", "ห้ามใช้ / ทน NSAID ไม่ได้"],
+["csDMARD contraindicated / not tolerated", "ห้ามใช้ / ทน csDMARD ไม่ได้"],
+["On csDMARD now (SSZ / MTX / LEF)", "ได้ csDMARD อยู่ (SSZ / MTX / LEF)"],
+["Inadequate response to a TNFi", "ตอบสนองต่อ TNFi ไม่พอ"],
+["Inadequate response to an IL-17i", "ตอบสนองต่อ IL-17i ไม่พอ"],
+["Flare after tapering / stopping b/tsDMARD", "กำเริบหลังลด / หยุด b/tsDMARD"],
+["SpA management plan", "แผนการดูแล SpA"],
+["map & scores", "แผนภาพและคะแนน"],
+["Axial SpA — genetic", "Axial SpA — พันธุกรรม"],
+["ANKH haplotype (modest to strong association)", "ANKH haplotype (สัมพันธ์ปานกลางถึงแรง)"],
+["Axial SpA — environmental", "Axial SpA — สิ่งแวดล้อม"],
+["Smoking: predicts radiographic progression (men)", "การสูบบุหรี่: ทำนายการลุกลามทางภาพรังสี (ในชาย)"],
+["Psoriatic arthritis — genetic", "Psoriatic arthritis — พันธุกรรม"],
+["Psoriatic arthritis — environmental", "Psoriatic arthritis — สิ่งแวดล้อม"],
+["Obesity: a modifiable risk factor", "โรคอ้วน: ปัจจัยเสี่ยงที่แก้ได้"],
+["Biomechanical stress at entheses (\"deep Koebner\")", "แรงกลที่ enthesis (\"deep Koebner\")"],
+["Infections and gut / skin dysbiosis", "การติดเชื้อ และจุลินทรีย์ลำไส้ / ผิวหนังเสียสมดุล"],
+["CASPAR PsA: inflammatory articular disease + ≥3 points", "CASPAR PsA: โรคข้ออักเสบ + ≥3 คะแนน"],
+["MRI sacroiliitis (ASAS-positive MRI)", "Sacroiliitis จาก MRI (MRI บวกตาม ASAS)"],
+["RF negative scores in CASPAR", "RF ลบ ได้คะแนนใน CASPAR"],
+["Thai b/tsDMARD indications and choice", "ข้อบ่งใช้และการเลือก b/tsDMARD ของไทย"],
+["Screen TB and hepatitis B before b/tsDMARDs", "คัดกรอง TB และไวรัสตับอักเสบบีก่อนให้ b/tsDMARDs"],
+["Classification", "การจำแนก"],
+["Summary:", "สรุป:"],
+["Plan copied", "คัดลอกแผนแล้ว"],
+["Copy failed", "คัดลอกไม่สำเร็จ"],
+["More", "เพิ่มเติม"],
+["Right", "ขวา"],
+["Left", "ซ้าย"],
+["Joints", "ข้อ"],
+["Dose adjustment", "ปรับขนาดยา"],
+["Monitoring", "การติดตาม"],
+["History:", "ประวัติ:"],
+["Clinical", "ทางคลินิก"],
+["Treatment step", "ขั้นการรักษา"],
+["Inflammatory back pain", "ปวดหลังแบบอักเสบ"],
+["Elevated CRP", "CRP สูง"],
+["Current psoriasis", "Psoriasis ปัจจุบัน"],
+["Psoriatic nail dystrophy", "เล็บผิดปกติจาก psoriasis"],
+["Patient pain (0–10)", "ความปวดที่ผู้ป่วยประเมิน (0–10)"],
+["Cervical spine", "กระดูกคอ"],
+["Thoracic spine", "กระดูกอก"],
+["Lumbar spine", "กระดูกเอว"],
+["R sacroiliac joint", "ข้อ sacroiliac ขวา"],
+["L sacroiliac joint", "ข้อ sacroiliac ซ้าย"],
+["IL-17i already failed", "เคยใช้ IL-17i ไม่ได้ผล"],
+["ASDAS change", "การเปลี่ยนแปลง ASDAS"],
+["BASDAI change", "การเปลี่ยนแปลง BASDAI"],
+["Map:", "แผนภาพ:"],
+["MDA achieved", "ถึง MDA"],
+["Disease activity assessment", "การประเมิน disease activity"],
+["Imaging", "ภาพถ่าย"],
+["Eligible", "เข้าเกณฑ์"],
+["Not yet", "ยังไม่เข้า"],
+["New", "ใหม่"],
+["Fixed", "แก้ไข"],
+["Collapse all", "ยุบทั้งหมด"],
+["Expand all", "ขยายทั้งหมด"],
+["Thai screens: tap ไทย for Thai buttons, forms and headings. Advice, references and drug names stay in English.", "หน้าจอภาษาไทย: แตะ ไทย เพื่อใช้ปุ่ม แบบฟอร์ม และหัวข้อภาษาไทย คำแนะนำ เอกสารอ้างอิง และชื่อยายังเป็นภาษาอังกฤษ"]
+];
+const H=new Map([]);
+const P=[];
+const MAP=new Map(T.map(x=>[norm(x[0]),x[1]]));
+const ATTRS=["placeholder","title","aria-label"], SKIP="script,style,svg,textarea";
+const EN=new WeakMap(), ENA=new WeakMap(), ENH=new WeakMap(), QEN=new Map();
+let th=false; try{th=localStorage.getItem(KEY)==="th";}catch(e){}
+const find=s=>{const k=norm(s);if(!k)return null;if(MAP.has(k))return MAP.get(k);
+  for(const p of P){const m=k.match(p[0]);if(m)return typeof p[1]==="function"?p[1](m):k.replace(p[0],p[1]);}return null;};
+function text(n){
+  if(!n.parentElement||n.parentElement.closest(SKIP))return;
+  /* a label that starts or sits in an English advice line stays English */
+  const p=n.parentElement, box=/^(B|STRONG|EM|I|SPAN)$/.test(p.tagName)?p.parentElement:p;
+  if(th&&box&&[].some.call(box.childNodes,c=>c!==n&&c!==p&&((c.textContent||"").match(/\b[a-z]{3,}\b/g)||[]).length>=5))return;
+  const was=EN.get(n);
+  if(th){ if(was&&n.nodeValue===was.th)return; const t=find(n.nodeValue); if(t==null)return;
+    const v=n.nodeValue.match(/^\s*/)[0]+t+n.nodeValue.match(/\s*$/)[0]; EN.set(n,{en:n.nodeValue,th:v}); n.nodeValue=v; }
+  else if(was){ if(n.nodeValue===was.th)n.nodeValue=was.en; EN.delete(n); }
+}
+function elem(el){
+  if(el.closest(SKIP))return true;
+  for(const a of ATTRS){ if(!el.hasAttribute(a))continue; const m=ENA.get(el)||{}, v=el.getAttribute(a), was=m[a];
+    if(th){ if(was&&v===was.th)continue; const t=find(v); if(t!=null){m[a]={en:v,th:t};ENA.set(el,m);el.setAttribute(a,t);} }
+    else if(was){ if(v===was.th)el.setAttribute(a,was.en); delete m[a]; } }
+  /* a sentence with bold or italic words inside is swapped whole */
+  const w=ENH.get(el);
+  if(w){ if(el.innerHTML===w.th){ if(!th){el.innerHTML=w.en;ENH.delete(el);} return true; } ENH.delete(el); }
+  if(th&&el.firstElementChild){ const k=norm(el.innerHTML); if(H.has(k)){const en=el.innerHTML;el.innerHTML=H.get(k);ENH.set(el,{en,th:el.innerHTML});return true;} }
+  return false;
+}
+function swap(node){
+  if(node.nodeType===3){text(node);return;}
+  if(node.nodeType!==1||elem(node))return;
+  for(const c of node.childNodes)swap(c);
+}
+/* the English words behind whatever is on screen, for saved fold settings */
+function english(el){
+  if(el.nodeType===3){const w=EN.get(el);return w&&el.nodeValue===w.th?w.en:el.nodeValue;}
+  return [...el.childNodes].map(english).join("");
+}
+function paint(){
+  root.lang=th?"th":"en";
+  const b=document.getElementById("langBtn");
+  if(b){b.textContent=th?"EN":"ไทย";b.setAttribute("aria-label",th?"Switch to English":"เปลี่ยนเป็นภาษาไทย");}
+}
+function apply(){ paint(); if(window.thaiRender)window.thaiRender(); swap(document.body); }
+function set(v){ th=v==="th"; try{localStorage.setItem(KEY,v);}catch(e){} apply(); }
+/* run something with the screen in English (copy and print), then put Thai back */
+let held=false;
+function hold(){ if(!th||held)return; held=true; th=false; apply(); }
+function release(){ if(!held)return; held=false; th=true; apply(); }
+window.Thai={Q:(e,t)=>{if(!th)return e;QEN.set(norm(t.replace(/<[^>]*>/g,"")),norm(e.replace(/<[^>]*>/g,"")));return t;},
+  english:el=>{const s=norm(english(el));return QEN.get(s)||s;},
+  isThai:()=>th, set, hold, release};
+paint(); swap(document.body);
+const b=document.getElementById("langBtn"); if(b)b.addEventListener("click",()=>set(th?"en":"th"));
+new MutationObserver(list=>{ if(!th)return; for(const m of list){
+  if(m.type==="childList"&&H.size&&elem(m.target))continue;
+  if(m.type==="characterData")text(m.target); else if(m.type==="attributes")elem(m.target); else m.addedNodes.forEach(swap); }
+}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+window.addEventListener("beforeprint",hold); window.addEventListener("afterprint",release);
+})();
+
+/* RHEUMA: the suite tells its pages the language; copy and export run with the screen in English */
+window.addEventListener("message",e=>{const v=e.data&&e.data.rheumLang;if(v&&(v==="th")!==window.Thai.isThai())window.Thai.set(v);});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");
+  if(!b||b.id==="langBtn"||!window.Thai.isThai()||!/copy|export|download|print|คัดลอก|ส่งออก|ดาวน์โหลด|พิมพ์/i.test(b.textContent))return;
+  window.Thai.hold();setTimeout(window.Thai.release,0);},true);
+</script>
+<script>if(location.href==="about:srcdoc"){var l=document.getElementById("langBtn");if(l)l.style.display="none";}</script>
 <script id="zfold">
 /* ---------- collapsible blocks ---------- */
 (function(){
@@ -1638,7 +1887,7 @@ paint();
     if(k.parentElement!==b)return null;
     return (k===x||k.children.length<=2)?k:null;   /* heading buried in a content wrapper: leave the block alone */
   }
-  function name(b,h){var t=h.querySelector('h1,h2,h3,h4')||h;return (t.textContent||'').replace(/\s+/g,' ').trim().replace(/^[0-9]+[a-z]?\s+/i,'').slice(0,48);}
+  function name(b,h){var t=h.querySelector('h1,h2,h3,h4')||h;return (window.Thai?window.Thai.english(t):t.textContent||'').replace(/\s+/g,' ').trim().replace(/^[0-9]+[a-z]?\s+/i,'').slice(0,48);}
   function setState(b,closed){
     if(closed)b.setAttribute('data-zf','closed');else b.removeAttribute('data-zf');
     var h=b.querySelector('.zf-head');if(h)h.setAttribute('aria-expanded',String(!closed));
